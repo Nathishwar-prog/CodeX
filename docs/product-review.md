@@ -73,3 +73,21 @@ The first implementation pass is limited to presentation, recovery and data mini
 | Production readiness | Build, socket tests and browser suite configured | Release remains dependent on passing configured checks and validating the deployed integrations. |
 
 Changes are confined to client routes, header controls, room-access presentation, feature cards, the diagnostic form, workbench empty state and this report. No package, database or protocol changes.
+
+## Verification and release findings
+
+| Check | Result |
+|---|---|
+| Frozen install, production build, repository lint | Passed using pinned pnpm 9.15.9. Three build tasks passed. Ultracite checked 302 files. |
+| TypeScript | Client route generation and client and server type checks passed. |
+| Socket suite | 59 tests across eight suites passed against a local Worker. Jest reported one outstanding WebSocket close timer following the convergence test. The environment required a loopback-only fallback for OS interface enumeration. |
+| Responsive entry and failure states | Headless Chromium at 1440, 768 and 390 pixels verified the create form, empty-name validation, invalid invitation, successful callback text, latency page and absence of horizontal overflow. Local screenshot capture resolved Cloudflare-transformed image URLs to the original assets. |
+| Two-person collaboration | Two independent browser contexts created and joined the same room, loaded the editor and synchronized typed text. This check intercepted the Monaco CDN request and supplied the identical installed package version. |
+| Stock Playwright suite | Three desktop provider cases timed out waiting for the editor during room setup; execution stopped with 59 remaining. The workbench was visible. The stock path requires external Monaco assets. This run did not verify provider operations. |
+| External integrations | Live Git OAuth, media calls, hosted execution, uptime reporting and deployed Cloudflare image transformations still require staging verification. |
+
+Before deploying this fork, review the upstream production client/server/status URLs in apps/client/lib/constants.ts, OAuth registrations, and the Sentry organization/project in next.config.ts. Configure and validate the intended destinations. Consider an independently reviewed same-origin Monaco asset strategy or a visible editor-load recovery action for restricted networks.
+
+### Entry screen comparisons
+
+[Desktop, 1440 px](images/room-entry-1440.webp) · [Tablet, 768 px](images/room-entry-768.webp) · [Phone, 390 px](images/room-entry-390.webp)
