@@ -40,7 +40,7 @@ const RemoteTile = ({
 
   return (
     <div className="relative">
-      <div className="relative aspect-video bg-black/10 dark:bg-black/30">
+      <div className="border-wb-border relative aspect-video overflow-hidden rounded-lg border bg-black/10 dark:bg-black/30">
         {cameraOn && track ? (
           <TrackVideo className={VIDEO_CLASS} track={track} />
         ) : (
@@ -103,7 +103,7 @@ export const VideoGrid = ({
     >
       {/* Local video */}
       <div className="relative">
-        <div className="relative aspect-video bg-black/10 dark:bg-black/30">
+        <div className="border-wb-border relative aspect-video overflow-hidden rounded-lg border bg-black/10 dark:bg-black/30">
           {cameraOn && localTrack ? (
             <TrackVideo className={VIDEO_CLASS} track={localTrack} />
           ) : (

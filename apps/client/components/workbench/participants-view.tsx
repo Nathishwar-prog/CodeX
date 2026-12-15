@@ -207,7 +207,7 @@ export const ParticipantsView = () => {
             .join(" · ");
           return (
             <li
-              className="hover:bg-wb-hover flex h-10 items-center gap-2 pr-2 pl-5 text-[13px]"
+              className="hover:bg-wb-hover mx-1 flex min-h-11 items-center gap-2 rounded-md px-2 py-1 text-[13px]"
               key={user.id}
             >
               <Avatar
@@ -272,12 +272,12 @@ export const ParticipantsView = () => {
           );
         })}
       </ul>
-      <div className="flex flex-col gap-2 px-5 py-3">
+      <div className="border-wb-border flex flex-col gap-2 border-t p-3">
         <p className="text-wb-muted text-xs">
           Following someone keeps their part of the code in view as they scroll.
         </p>
         <Button
-          className="bg-wb-accent hover:bg-wb-accent/90 h-7 w-full text-xs text-white"
+          className="bg-wb-accent hover:bg-wb-accent/90 h-8 w-full rounded-md text-xs text-white"
           disabled={isLocked}
           onClick={showShare}
         >
@@ -286,7 +286,7 @@ export const ParticipantsView = () => {
         </Button>
         {isHost && (
           <Button
-            className="border-wb-border text-wb-fg hover:bg-wb-hover hover:text-wb-fg h-7 w-full bg-transparent text-xs dark:bg-transparent"
+            className="border-wb-border text-wb-fg hover:bg-wb-hover hover:text-wb-fg h-8 w-full rounded-md bg-transparent text-xs dark:bg-transparent"
             onClick={() => room?.send({ locked: !isLocked, type: "lock" })}
             variant="outline"
           >

@@ -35,8 +35,11 @@ const Terminal = ({ results }: TerminalProps) => {
   }, [results, isRunning]);
 
   return (
-    <div className="h-full overflow-y-auto px-5 pb-3" ref={terminalRef}>
-      <div className="*:border-wb-border flex flex-col divide-y font-mono text-sm whitespace-pre-wrap *:py-2">
+    <div
+      className="bg-wb-editor h-full overflow-y-auto px-4 py-2"
+      ref={terminalRef}
+    >
+      <div className="*:border-wb-border flex flex-col divide-y font-mono text-[13px] leading-relaxed whitespace-pre-wrap *:py-2">
         {results.length === 0 && !isRunning && <EmptyState />}
         {results.map((result, index) => (
           <Output key={index} result={result} />

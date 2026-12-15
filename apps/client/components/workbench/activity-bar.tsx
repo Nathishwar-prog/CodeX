@@ -46,7 +46,7 @@ const VIEWS: { icon: Icon; view: SideBarView }[] = [
 ];
 
 const ITEM_CLASS =
-  "text-wb-muted hover:text-wb-fg focus-visible:text-wb-fg relative flex size-12 items-center justify-center outline-none focus-visible:ring-1 focus-visible:ring-wb-accent focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50";
+  "text-wb-muted hover:text-wb-fg focus-visible:text-wb-fg hover:bg-wb-hover relative flex h-10 w-full flex-col items-center justify-center gap-1 rounded-lg xl:h-14 outline-none focus-visible:ring-1 focus-visible:ring-wb-accent focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-50";
 
 const ManageMenu = ({
   actions,
@@ -115,9 +115,9 @@ export const ActivityBar = () => {
   return (
     <nav
       aria-label="Views"
-      className="bg-wb-chrome border-wb-border flex w-12 shrink-0 flex-col justify-between border-r"
+      className="bg-wb-chrome border-wb-border flex w-12 shrink-0 flex-col justify-between overflow-y-auto border-r px-1 py-2 xl:w-20"
     >
-      <ul>
+      <ul className="space-y-1">
         {VIEWS.map(({ icon: ViewIcon, view }) => {
           const label = SIDE_BAR_VIEW_LABELS[view];
           const isActive = layout.isSideBarOpen && layout.sideBarView === view;
@@ -132,16 +132,22 @@ export const ActivityBar = () => {
                       className={cn(
                         ITEM_CLASS,
                         isActive &&
-                          "text-wb-fg before:bg-wb-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5"
+                          "text-wb-fg bg-[var(--studio-selection)] font-semibold"
                       )}
                       onClick={() => openView(view)}
                       type="button"
                     >
-                      <ViewIcon className="size-6" />
+                      <ViewIcon
+                        className="size-5"
+                        weight={isActive ? "fill" : "regular"}
+                      />
+                      <span className="hidden text-[10px] xl:block">
+                        {label}
+                      </span>
                       {view === "participants" && users.length > 0 && (
                         <span
                           aria-hidden="true"
-                          className="bg-wb-accent absolute right-2 bottom-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold text-white"
+                          className="bg-wb-accent absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold text-white"
                         >
                           {users.length}
                         </span>

@@ -136,7 +136,7 @@ export const PreviewTabs = ({ children, onShareStarted }: PreviewTabsProps) => {
       onValueChange={(value) => setSelected(String(value))}
       value={current}
     >
-      <div className="bg-wb-chrome flex h-9 shrink-0 shadow-[inset_0_-1px_var(--wb-border)]">
+      <div className="bg-wb-chrome flex h-11 shrink-0 px-1 pt-1 shadow-[inset_0_-1px_var(--wb-border)]">
         <TabsList className={EDITOR_TAB_LIST_CLASS}>
           <TabsTrigger className={EDITOR_TAB_CLASS} value={PREVIEW_TAB}>
             <BrowserIcon aria-hidden="true" className="text-sky-500" />

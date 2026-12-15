@@ -77,7 +77,7 @@ const NotepadMain = () => {
         ) : (
           <ViewerToolbar />
         )}
-        <div className="relative min-h-0 flex-1">
+        <div className="bg-wb-editor relative min-h-0 flex-1">
           <div
             className={cn(
               "absolute inset-0 flex flex-col overflow-auto",
@@ -88,9 +88,9 @@ const NotepadMain = () => {
               <ContentEditable
                 aria-label="Shared note"
                 aria-placeholder={placeholder}
-                className="notepad-content min-h-full py-3 pr-4 pl-10 outline-none"
+                className="notepad-content min-h-full py-4 pr-4 pl-10 outline-none"
                 placeholder={
-                  <div className="text-muted-foreground pointer-events-none absolute top-3 right-4 left-10 text-base leading-7 select-none">
+                  <div className="text-muted-foreground pointer-events-none absolute top-4 right-4 left-10 text-base leading-7 select-none">
                     {placeholder}
                   </div>
                 }

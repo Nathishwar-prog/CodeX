@@ -241,15 +241,15 @@ const Workbench = ({
   return (
     <main
       aria-label="Code Editor Workspace"
-      className="bg-wb-chrome text-wb-fg flex h-full min-w-[821px] flex-col"
+      className="room-studio bg-wb-chrome text-wb-fg flex h-full min-w-0 flex-col"
     >
       {isConnected && <RemotePointers />}
       <TitleBar />
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 overflow-x-auto">
         <ActivityBar />
         <CallProvider>
           <ResizablePanelGroup
-            className="min-w-0 flex-1"
+            className="min-w-[42rem] flex-1 md:min-w-0"
             defaultLayout={mainSizes.defaultLayout}
             onLayoutChanged={mainSizes.onLayoutChanged}
             orientation="horizontal"

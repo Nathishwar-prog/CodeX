@@ -39,15 +39,18 @@ export const TitleBar = () => {
   // The search box is centred while there's room, and shrinks before it
   // covers the menus
   return (
-    <header className="bg-wb-chrome border-wb-border text-wb-fg grid h-9 shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,min(38vw,36rem))_minmax(max-content,1fr)] items-center gap-2 border-b px-1">
+    <header className="bg-wb-chrome border-wb-border text-wb-fg flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 lg:grid lg:h-14 lg:grid-cols-[1fr_minmax(12rem,26rem)_1fr] lg:flex-nowrap lg:px-4">
       <div className="flex min-w-0 items-center">
         <Image
           alt=""
-          className="mx-2 size-4 shrink-0"
+          className="mr-2 size-6 shrink-0"
           height={16}
           src="/images/codex-logo.svg"
           width={16}
         />
+        <span className="border-wb-border mr-2 hidden border-r pr-3 text-sm font-semibold tracking-tight xl:inline">
+          CodeX
+        </span>
         <Toolbar />
       </div>
 
@@ -56,12 +59,15 @@ export const TitleBar = () => {
           render={
             <button
               aria-label="Search commands"
-              className="border-wb-border bg-wb-hover text-wb-muted hover:bg-wb-active hover:text-wb-fg flex h-6 w-full min-w-0 items-center justify-center gap-1.5 border px-2 text-xs"
+              className="border-wb-border bg-wb-hover text-wb-muted hover:bg-wb-active hover:text-wb-fg flex h-8 min-w-0 items-center justify-between gap-2 rounded-lg border px-3 text-xs lg:w-full"
               onClick={showPalette}
               type="button"
             >
               <MagnifyingGlassIcon aria-hidden="true" className="size-3.5" />
-              <span className="truncate">CodeX: {roomId}</span>
+              <span className="truncate font-mono">Room {roomId}</span>
+              <kbd className="border-wb-border hidden rounded border px-1 font-mono text-[10px] lg:inline">
+                {modKey}+Shift+P
+              </kbd>
             </button>
           }
         />
@@ -75,7 +81,7 @@ export const TitleBar = () => {
         <Button
           aria-haspopup="dialog"
           aria-label="Share this coding room"
-          className="text-wb-fg hover:bg-wb-hover hover:text-wb-fg h-6 gap-1 px-2 text-xs"
+          className="bg-wb-accent hover:bg-wb-accent/90 h-8 gap-1.5 rounded-md px-3 text-xs font-semibold text-white hover:text-white"
           onClick={showShare}
           size="sm"
           variant="ghost"

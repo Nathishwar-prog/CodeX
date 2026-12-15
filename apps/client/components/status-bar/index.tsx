@@ -303,7 +303,7 @@ const StatusBar = () => {
   return (
     <section
       aria-label="Status bar"
-      className="bg-wb-chrome border-wb-border text-wb-fg/80 flex h-[22px] shrink-0 items-stretch justify-between border-t text-xs"
+      className="bg-wb-chrome border-wb-border text-wb-fg/80 flex h-7 shrink-0 items-stretch justify-between overflow-x-auto border-t text-xs"
     >
       <div className="flex min-w-0 items-stretch">
         <Tooltip>
@@ -311,7 +311,7 @@ const StatusBar = () => {
             render={
               <button
                 aria-label={`Room ${roomId}`}
-                className="bg-wb-accent flex h-full items-center gap-1 px-2 text-white outline-none hover:brightness-110 focus-visible:brightness-110"
+                className="text-wb-fg flex h-full items-center gap-1.5 bg-[var(--studio-selection)] px-3 font-mono outline-none hover:brightness-110 focus-visible:brightness-110"
                 onClick={showShare}
                 type="button"
               >
