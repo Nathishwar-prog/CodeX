@@ -165,7 +165,7 @@ const WebcamStream = ({ users }: WebcamStreamProps) => {
         </p>
       ) : (
         // Wraps onto two rows when the panel is narrow
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <div className="border-wb-border bg-wb-editor flex flex-wrap items-center justify-center gap-2 rounded-lg border p-2">
           <div className="flex items-center gap-2">
             <DeviceControls
               devices={videoDevices}

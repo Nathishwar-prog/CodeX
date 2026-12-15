@@ -22,14 +22,14 @@ export const RepositoryView = () => {
   const accountsId = useId();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-1 pb-4 text-xs">
+    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3 text-xs">
       <div className="flex flex-col gap-2">
         <p className="text-wb-muted">
           Open a file from GitHub, GitLab, Bitbucket or Codeberg, or save the
           editor's code to one as a commit.
         </p>
         <Button
-          className="bg-wb-accent hover:bg-wb-accent/90 h-7 w-full text-xs text-white"
+          className="bg-wb-accent hover:bg-wb-accent/90 h-8 w-full rounded-md text-xs text-white"
           disabled={!(actions && canEdit)}
           onClick={actions?.openRepository}
         >
@@ -37,7 +37,7 @@ export const RepositoryView = () => {
           <span className="truncate">Open from Repository…</span>
         </Button>
         <Button
-          className="border-wb-border text-wb-fg hover:bg-wb-hover hover:text-wb-fg h-7 w-full bg-transparent text-xs dark:bg-transparent"
+          className="border-wb-border text-wb-fg hover:bg-wb-hover hover:text-wb-fg h-8 w-full rounded-md bg-transparent text-xs dark:bg-transparent"
           disabled={!actions}
           onClick={actions?.saveRepository}
           variant="outline"

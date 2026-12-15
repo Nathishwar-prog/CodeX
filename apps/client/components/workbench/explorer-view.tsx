@@ -111,8 +111,8 @@ const FileRow = ({
   const pendingActionRef = useRef<RowAction | null>(null);
 
   const rowClass = cn(
-    "flex h-[22px] w-full items-center gap-1.5 pr-2 pl-5 text-left text-[13px]",
-    isActive ? "bg-wb-active text-wb-fg" : "hover:bg-wb-hover"
+    "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px]",
+    isActive ? "text-wb-fg bg-[var(--studio-selection)]" : "hover:bg-wb-hover"
   );
 
   if (isRenaming) {
@@ -234,7 +234,7 @@ const FileRow = ({
   );
 };
 
-const LIST_CLASS = "min-h-0 flex-1 overflow-y-auto pb-2";
+const LIST_CLASS = "min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2";
 
 // The file list, with a menu for the space around the files. A file's own
 // menu stops the right-click from reaching this one.

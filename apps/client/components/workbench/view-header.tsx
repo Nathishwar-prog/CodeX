@@ -41,7 +41,7 @@ export const WorkbenchAction = ({
           aria-label={label}
           aria-pressed={isPressed}
           className={cn(
-            "text-wb-fg hover:bg-wb-hover hover:text-wb-fg aria-expanded:bg-wb-active size-6 [&_svg:not([class*='size-'])]:size-4",
+            "text-wb-fg hover:bg-wb-hover hover:text-wb-fg aria-expanded:bg-wb-active size-7 rounded-md [&_svg:not([class*='size-'])]:size-4",
             className
           )}
           disabled={disabled}
@@ -74,12 +74,12 @@ export const ViewHeader = ({
 }: ViewHeaderProps) => (
   <div
     className={cn(
-      "flex h-9 shrink-0 items-center justify-between gap-2 pr-2 pl-5",
+      "border-wb-border flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3",
       className
     )}
   >
     <h2
-      className="text-wb-fg truncate text-[11px] font-normal tracking-wide uppercase"
+      className="text-wb-fg truncate text-[13px] font-semibold tracking-tight"
       id={id}
     >
       {title}

@@ -155,7 +155,7 @@ export const BottomPanel = ({ results, setResults }: BottomPanelProps) => {
       }}
       value={layout.panelView}
     >
-      <div className="flex h-9 shrink-0 items-center justify-between gap-2 pr-2 pl-5">
+      <div className="border-wb-border flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
         <TabsList className={PANEL_TAB_LIST_CLASS} variant="line">
           <TabsTrigger className={PANEL_TAB_CLASS} value="terminal">
             Terminal

@@ -284,6 +284,15 @@
   background-color: oklch(0.688 0.203 4.932);
 }
 
+/* Derive the room frame from the active editor palette so custom themes
+   retain their text contrast and the editor remains the quietest surface. */
+.room-studio {
+  --wb-accent: #5546c8;
+  --wb-chrome: color-mix(in oklab, var(--wb-editor) 94%, #8881c5);
+  --wb-border: color-mix(in oklab, var(--wb-editor) 82%, var(--wb-fg));
+  --studio-selection: color-mix(in oklab, var(--wb-editor) 82%, #9184ef);
+}
+
 @supports (-moz-appearance: none) {
   :root {
     scrollbar-color: oklch(0.87 0 0) oklch(0.97 0 0);

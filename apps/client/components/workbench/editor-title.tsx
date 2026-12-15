@@ -59,9 +59,9 @@ const FileTab = ({
   return (
     <div
       className={cn(
-        "group border-wb-border relative flex h-full shrink-0 items-center gap-1.5 border-r pr-1 pl-3 text-[13px]",
+        "group relative flex h-full shrink-0 items-center gap-1.5 rounded-t-md px-2 text-[13px]",
         isActive
-          ? "bg-wb-editor text-wb-fg before:bg-wb-accent before:absolute before:inset-x-0 before:top-0 before:h-px"
+          ? "bg-wb-editor text-wb-fg before:bg-wb-accent before:absolute before:inset-x-0 before:bottom-0 before:h-0.5"
           : "text-wb-muted hover:text-wb-fg"
       )}
       data-file-id={file.id}
@@ -205,7 +205,7 @@ export const EditorTitle = ({ setOutput }: EditorTitleProps) => {
   }, [activeId]);
 
   return (
-    <div className="bg-wb-chrome flex h-9 shrink-0 shadow-[inset_0_-1px_var(--wb-border)]">
+    <div className="bg-wb-chrome flex h-11 shrink-0 gap-1 px-1 pt-1 shadow-[inset_0_-1px_var(--wb-border)]">
       <div
         aria-label="Open files"
         className="flex min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto"
