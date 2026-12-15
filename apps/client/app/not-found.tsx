@@ -23,8 +23,7 @@ export default function NotFound() {
           404 - Page Not Found
         </AlertTitle>
         <AlertDescription className="text-muted-foreground">
-          Sorry, we couldn&apos;t find the page you&apos;re looking for. Please
-          check the URL or navigate back to the homepage.
+          Check the link, or return home to create or join a coding room.
         </AlertDescription>
         <div className="mt-6 flex justify-end">
           <Link

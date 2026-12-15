@@ -39,8 +39,7 @@ export default function GlobalError({
     const timestamp = new Date().toISOString();
     const errorMessage = `Error Details:
 Time: ${timestamp}
-Digest: ${error.digest || "No digest available"}
-URL: ${window.location.href}`;
+Digest: ${error.digest || "No digest available"}`;
 
     return `${CONTACT_URL}?type=other&message=${encodeURIComponent(errorMessage)}`;
   };

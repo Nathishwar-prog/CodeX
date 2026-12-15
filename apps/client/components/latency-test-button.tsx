@@ -30,7 +30,7 @@ const LatencyTestButton = () => {
         <TooltipTrigger
           render={
             <Button
-              className="hover:text-muted-foreground size-5 text-white hover:bg-transparent"
+              className="text-muted-foreground hover:text-foreground size-9"
               onClick={() => router.push("/test/latency")}
               size="icon"
               variant="ghost"
@@ -40,7 +40,7 @@ const LatencyTestButton = () => {
             </Button>
           }
         />
-        <TooltipContent className="mr-1" side="top">
+        <TooltipContent className="mr-1" side="bottom">
           <p>Test Latency</p>
         </TooltipContent>
       </Tooltip>

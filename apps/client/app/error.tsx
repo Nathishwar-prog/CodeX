@@ -39,8 +39,7 @@ export default function ErrorPage({
     const timestamp = new Date().toISOString();
     let errorMessage = `Error Details:
 Time: ${timestamp}
-Digest: ${error.digest || "No digest available"}
-URL: ${window.location.href}`;
+Digest: ${error.digest || "No digest available"}`;
 
     if (IS_DEV_ENV) {
       errorMessage += `

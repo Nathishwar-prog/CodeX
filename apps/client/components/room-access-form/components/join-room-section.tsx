@@ -49,9 +49,9 @@ export const JoinRoomSection = ({
           onSubmit({ name, roomId });
         }}
       >
-        <h1 className="text-lg font-medium sm:text-xl" id="join-room-heading">
+        <h2 className="text-lg font-medium sm:text-xl" id="join-room-heading">
           Join a Room
-        </h1>
+        </h2>
         <Field.Root className="flex flex-col space-y-1.5" name="roomId">
           {/* biome-ignore lint/a11y/noLabelWithoutControl: Base UI ties Field.Label to the field's control */}
           <Field.Label className="text-sm sm:text-base">Room ID</Field.Label>
