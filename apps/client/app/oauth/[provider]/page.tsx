@@ -14,7 +14,6 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Spinner } from "@/components/ui/spinner";
 import { isProviderId, PROVIDER_LABELS } from "@/lib/git-providers/types";
 
 export default function Page() {
@@ -35,11 +34,10 @@ export default function Page() {
     <main className="fixed top-0 left-0 flex size-full items-center justify-center p-2">
       {isSuccessful ? (
         <Alert className="bg-background/50 flex max-w-md gap-x-2 backdrop-blur">
-          <Spinner className="size-6" />
           <div>
-            <AlertTitle>Processing authentication...</AlertTitle>
+            <AlertTitle>{label} sign-in complete</AlertTitle>
             <AlertDescription>
-              This window will close automatically in a few seconds.
+              Return to your coding room. You can close this window.
             </AlertDescription>
           </div>
         </Alert>

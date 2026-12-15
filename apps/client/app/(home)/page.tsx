@@ -1,7 +1,6 @@
 /**
  * Home page component that displays the landing page with:
  * - Room access form
- * - Animated background
  * - Feature showcase grid
  * - About and latency test buttons
  * - Server status indicator
@@ -13,7 +12,6 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { AboutButton } from "@/components/about-button";
-import { AnimatedGridBackground } from "@/components/animated-grid-bg";
 import { LatencyTestButton } from "@/components/latency-test-button";
 import { RoomAccessForm } from "@/components/room-access-form";
 import { ShowcaseGrid } from "@/components/showcase-grid";
@@ -24,68 +22,45 @@ export default async function Page({ searchParams }: PageProps<"/">) {
   const roomId = params.room?.toString() || "";
 
   return (
-    <>
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-[#111623]"
-        role="presentation"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-linear-to-tr/srgb fixed inset-0 -z-10 from-[#fb568a]/50 via-[#c240ff]/50 via-45% to-[#3b77fd]/50 to-90%"
-        role="presentation"
-      />
-      <div className="dark fixed inset-0 -z-10">
-        <AnimatedGridBackground />
-      </div>
-      <main className="dark relative flex min-h-full w-full flex-col overflow-hidden min-[1189px]:flex-row">
-        {/* Left Section - Form */}
-        <div className="my-2 flex min-h-[700px] w-full flex-col justify-center p-4 min-[560px]:p-8 min-[1189px]:w-5/12 min-[1189px]:items-center">
-          <div className="w-full max-w-xl">
-            <div className="mb-6 space-y-6">
-              <h1 className="text-foreground flex flex-row items-start gap-2 text-4xl font-bold tracking-tight sm:text-5xl">
-                <Image
-                  alt="CodeX Logo"
-                  className="size-20 min-[1189px]:size-24"
-                  fetchPriority="high"
-                  height={96}
-                  loading="eager"
-                  src="/images/codex-logo.svg"
-                  width={96}
-                />
-                <div className="flex flex-col items-start text-start">
-                  <span>Code together</span>
-                  <span className="flex items-end gap-2 min-[1189px]:items-baseline">
-                    <span>now on</span>
-                    <span className="bg-linear-to-r/srgb from-[#fb568a] to-[#e456fb] bg-clip-text text-transparent drop-shadow-[0_0_8px_rgba(255,255,255,0.1)]">
-                      CodeX
-                    </span>
-                  </span>
-                </div>
-              </h1>
-              <p className="text-foreground/90 w-full text-lg whitespace-pre-line sm:w-[93%] sm:text-xl">
-                Your collaborative coding space, reimagined. Start now, no
-                sign-up required.
-              </p>
-            </div>
-
-            <Suspense fallback={null}>
-              <RoomAccessForm roomId={roomId} />
-            </Suspense>
+    <main className="bg-background text-foreground min-h-screen">
+      <header className="border-border border-b">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <div className="flex items-center gap-2 font-semibold">
+            <Image alt="" height={28} src="/images/codex-logo.svg" width={28} />
+            CodeX
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Status />
+            <LatencyTestButton />
+            <AboutButton />
           </div>
         </div>
-
-        {/* Right Section - Showcase Grid */}
-        <div className="dark relative flex w-full max-w-5xl flex-1 items-center justify-center min-[1189px]:w-7/12 min-[1189px]:pr-8">
+      </header>
+      <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(18rem,24rem)_1fr] lg:py-12">
+        <section className="min-w-0 space-y-6">
+          <header className="space-y-2">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              Collaborative coding rooms
+            </h1>
+            <p className="text-muted-foreground">
+              Create a room or join your team with an invite. No account
+              required.
+            </p>
+          </header>
+          <Suspense fallback={<p role="status">Loading room access…</p>}>
+            <RoomAccessForm roomId={roomId} />
+          </Suspense>
+        </section>
+        <section
+          aria-labelledby="workspace-heading"
+          className="min-w-0 space-y-4"
+        >
+          <h2 className="text-xl font-semibold" id="workspace-heading">
+            Inside a room
+          </h2>
           <ShowcaseGrid />
-        </div>
-
-        <div className="dark fixed right-3 bottom-2.5 flex items-center gap-x-3">
-          <Status />
-          <LatencyTestButton />
-          <AboutButton />
-        </div>
-      </main>
-    </>
+        </section>
+      </div>
+    </main>
   );
 }

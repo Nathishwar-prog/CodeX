@@ -96,7 +96,7 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
   return (
     <Card
       aria-label="Room access form"
-      className="border-none bg-black/20 backdrop-blur-xs"
+      className="border-border bg-card rounded-lg border"
       role="region"
     >
       <CardContent className="px-4 py-4 sm:px-6 sm:py-6">

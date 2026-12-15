@@ -79,70 +79,36 @@ const showcaseImages: ShowcaseImage[] = [
 ];
 
 const ShowcaseCard = ({ image }: { image: ShowcaseImage }) => (
-  <div className="group relative min-h-[300px] w-full overflow-hidden border-none bg-black/20 backdrop-blur-xs">
+  <div className="border-border bg-card overflow-hidden rounded-lg border">
     <div className="relative aspect-video w-full">
       <Image
         alt={image.alt}
         className="object-cover transition-transform duration-300"
         fill
-        loading="eager"
-        sizes="(min-width: 1189px) 33vw, (min-width: 560px) 50vw, 100vw"
+        loading="lazy"
+        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
         src={image.src}
       />
     </div>
     <div className="min-h-28 p-4">
       <div className="mb-2 flex items-center gap-2">
-        <span className="bg-[#f6d84f]/10 p-2 text-[#f6d84f]">{image.icon}</span>
-        <h1 className="text-foreground text-base font-semibold tracking-tight">
+        <span className="bg-muted text-foreground rounded-md p-2">
+          {image.icon}
+        </span>
+        <h3 className="text-foreground text-base font-semibold tracking-tight">
           {image.title}
-        </h1>
+        </h3>
       </div>
-      <p className="text-foreground/60 text-sm">{image.description}</p>
+      <p className="text-muted-foreground text-sm">{image.description}</p>
     </div>
   </div>
 );
 
 const ShowcaseGrid = () => (
-  <div className="grid w-full auto-rows-max gap-6">
-    {/* Mobile: Single column */}
-    <div className="grid grid-cols-1 gap-6 p-4 min-[560px]:hidden">
-      {showcaseImages.map((image) => (
-        <ShowcaseCard image={image} key={image.title} />
-      ))}
-    </div>
-
-    {/* Tablet: Two columns with stagger */}
-    <div className="hidden grid-cols-2 gap-6 p-8 min-[560px]:grid min-[1189px]:hidden">
-      <div className="space-y-6">
-        {showcaseImages.slice(0, 3).map((image) => (
-          <ShowcaseCard image={image} key={image.title} />
-        ))}
-      </div>
-      <div className="mt-12 space-y-6">
-        {showcaseImages.slice(3, 6).map((image) => (
-          <ShowcaseCard image={image} key={image.title} />
-        ))}
-      </div>
-    </div>
-
-    {/* Desktop: Three columns with stagger */}
-    <div className="hidden grid-cols-3 gap-6 min-[1189px]:grid">
-      <div className="space-y-6">
-        {showcaseImages.slice(0, 2).map((image) => (
-          <ShowcaseCard image={image} key={image.title} />
-        ))}
-      </div>
-      <div className="mt-12 space-y-6">
-        {showcaseImages.slice(2, 4).map((image) => (
-          <ShowcaseCard image={image} key={image.title} />
-        ))}
-      </div>
-      <div className="mt-24 space-y-6">
-        {showcaseImages.slice(4, 6).map((image) => (
-          <ShowcaseCard image={image} key={image.title} />
-        ))}
-      </div>
-    </div>
+  <div className="grid gap-4 sm:grid-cols-2">
+    {showcaseImages.map((image) => (
+      <ShowcaseCard image={image} key={image.title} />
+    ))}
   </div>
 );
 

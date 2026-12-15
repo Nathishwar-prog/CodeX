@@ -43,9 +43,9 @@ export const CreateRoomSection = ({
           onSubmit({ name });
         }}
       >
-        <h1 className="text-lg font-medium sm:text-xl" id="create-room-heading">
+        <h2 className="text-lg font-medium sm:text-xl" id="create-room-heading">
           Create a Room
-        </h1>
+        </h2>
         <NameField
           autoFocus
           disabled={isDisabled}

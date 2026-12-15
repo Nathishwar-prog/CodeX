@@ -27,12 +27,11 @@ const AboutButton = () => {
     <>
       <Tooltip>
         <TooltipTrigger
-          className="dark"
           render={
             <Button
               aria-haspopup="dialog"
               aria-label="About"
-              className="hover:text-muted-foreground size-5 text-white hover:bg-transparent"
+              className="text-muted-foreground hover:text-foreground size-9"
               onClick={() => aboutDialogRef.current?.openDialog()}
               size="icon"
               type="button"
@@ -42,11 +41,11 @@ const AboutButton = () => {
             </Button>
           }
         />
-        <TooltipContent className="mr-1" side="top">
+        <TooltipContent className="mr-1" side="bottom">
           About
         </TooltipContent>
       </Tooltip>
-      <AboutDialog forceDark ref={aboutDialogRef} />
+      <AboutDialog ref={aboutDialogRef} />
     </>
   );
 };

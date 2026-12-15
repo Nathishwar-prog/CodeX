@@ -39,16 +39,16 @@ export const EditorEmptyState = () => {
   return (
     <div className="bg-wb-editor text-wb-muted absolute inset-0 z-10 flex flex-col items-center justify-center gap-5 text-[13px]">
       <p>No file is open</p>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex w-full max-w-xs flex-col gap-1 px-3">
         {entries.map(({ label, onClick, shortcut }) => (
           <li key={label}>
             <button
-              className="hover:text-wb-fg focus-visible:text-wb-fg grid w-72 grid-cols-2 gap-4 px-2 py-0.5 text-left outline-none disabled:opacity-50"
+              className="hover:text-wb-fg focus-visible:text-wb-fg hover:bg-wb-hover focus-visible:outline-wb-fg flex w-full items-center justify-between gap-2 rounded px-3 py-2 text-left focus-visible:outline-2 disabled:opacity-50"
               disabled={!onClick}
               onClick={onClick}
               type="button"
             >
-              <span className="text-right">{label}</span>
+              <span className="min-w-0">{label}</span>
               <span className="text-wb-fg/70 font-mono text-xs">
                 {shortcut ?? ""}
               </span>

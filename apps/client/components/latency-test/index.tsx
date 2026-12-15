@@ -166,7 +166,7 @@ const LatencyTest = () => {
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
-          <div className="flex items-end gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="space-y-2">
               <Label htmlFor="iterations">Number of Tests</Label>
               <Input
@@ -209,7 +209,9 @@ const LatencyTest = () => {
           </div>
 
           {error && (
-            <div className="text-destructive mt-2 text-sm">Error: {error}</div>
+            <div className="text-destructive mt-2 text-sm" role="alert">
+              Error: {error}
+            </div>
           )}
 
           {results.length > 0 && (
