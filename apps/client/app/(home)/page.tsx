@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="bg-background text-foreground min-h-screen">
-      <header className="border-border border-b">
+      <header className="border-border bg-card border-b">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <div className="flex items-center gap-2 font-semibold">
             <Image alt="" height={28} src="/images/codex-logo.svg" width={28} />
@@ -36,11 +36,12 @@ export default async function Page({ searchParams }: PageProps<"/">) {
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(18rem,24rem)_1fr] lg:py-12">
-        <section className="min-w-0 space-y-6">
+      <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(18rem,24rem)_1fr] lg:py-16">
+        <section className="min-w-0 space-y-7 lg:sticky lg:top-8">
           <header className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-tight">
-              Collaborative coding rooms
+            <h1 className="text-4xl leading-tight font-semibold tracking-tight">
+              Build together.
+              <span className="text-primary block">From the first line.</span>
             </h1>
             <p className="text-muted-foreground">
               Create a room or join your team with an invite. No account
@@ -53,7 +54,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         </section>
         <section
           aria-labelledby="workspace-heading"
-          className="min-w-0 space-y-4"
+          className="border-border bg-card min-w-0 space-y-5 rounded-2xl border p-4 sm:p-6"
         >
           <h2 className="text-xl font-semibold" id="workspace-heading">
             Inside a room
