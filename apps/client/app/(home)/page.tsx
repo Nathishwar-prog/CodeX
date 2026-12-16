@@ -36,6 +36,18 @@ export default async function Page({ searchParams }: PageProps<"/">) {
           </div>
         </div>
       </header>
+      <section
+        aria-label="Use cases"
+        className="mx-auto max-w-7xl space-y-2 px-4 pt-6 sm:px-8"
+      >
+        <p className="font-medium">
+          Pair Programming · Technical Interviews · Teaching &amp; Workshops
+        </p>
+        <p className="text-muted-foreground text-sm">
+          No signup. Save directly to Git. Rooms expire after everyone has
+          disconnected for 5 minutes with the default server configuration.
+        </p>
+      </section>
       <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(18rem,24rem)_1fr] lg:py-16">
         <section className="min-w-0 space-y-7 lg:sticky lg:top-8">
           <header className="space-y-2">
@@ -62,6 +74,15 @@ export default async function Page({ searchParams }: PageProps<"/">) {
           <ShowcaseGrid />
         </section>
       </div>
+      <footer className="border-border text-muted-foreground flex flex-wrap justify-between gap-3 border-t p-6 text-sm">
+        <span>In a room · Ctrl/⌘+Shift+P commands · Ctrl/⌘+S save file</span>
+        <a
+          className="underline"
+          href="https://github.com/Nathishwar-prog/CodeX"
+        >
+          Project &amp; documentation
+        </a>
+      </footer>
     </main>
   );
 }

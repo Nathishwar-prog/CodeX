@@ -397,6 +397,10 @@ export class Room extends YServer {
     if (role !== "host") {
       return;
     }
+    if (message.type === "spotlight") {
+      this.broadcastCustomMessage(serialize(message), connection);
+      return;
+    }
     let task: Promise<void>;
     switch (message.type) {
       case "lock":

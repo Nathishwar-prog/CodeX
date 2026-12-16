@@ -164,6 +164,11 @@ export const createMenuConfig = (
           shortcut: `${modKey}+Shift+O`,
         },
         {
+          action: "exportRoom",
+          icon: <DownloadSimpleIcon />,
+          label: "Download Room as ZIP",
+        },
+        {
           action: "saveLocal",
           icon: <DownloadSimpleIcon className="size-4" />,
           label: "Save to Local",

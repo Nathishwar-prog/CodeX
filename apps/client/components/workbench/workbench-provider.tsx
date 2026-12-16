@@ -20,7 +20,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { AboutDialog, type AboutDialogRef } from "@/components/about-dialog";
 import {
   COLLABORATIVE_REDO_ACTION_ID,
@@ -54,11 +53,14 @@ import {
 } from "@/components/toolbar/utils";
 import { useFollowUserId } from "@/hooks/use-follow-user-id";
 import { REPO_URL } from "@/lib/constants";
+import { exportRoom } from "@/lib/realtime/export-room";
 import {
   useRoomAccess,
   useRoomConnection,
+  useRoomMessage,
   VIEW_ONLY_MESSAGE,
 } from "@/lib/realtime/room-context";
+import { storage } from "@/lib/services/storage";
 
 import { CommandPalette, PALETTE_ACTION_ID } from "./command-palette";
 import { readLayout, writeLayout } from "./layout-storage";
@@ -155,6 +157,15 @@ export const WorkbenchProvider = ({
   const [platform] = useState(getShortcutPlatform);
   const files = useRoomFiles(editor, monaco, connection);
   const { activeFile, addFiles, openFile, renameFile } = files;
+  useRoomMessage("spotlight", ({ file, line }) => {
+    storage.setFollowUserId(null);
+    files.revealInFile(file, {
+      endColumn: 1,
+      endLineNumber: line,
+      startColumn: 1,
+      startLineNumber: line,
+    });
+  });
   const { canEdit } = useRoomAccess();
 
   // Viewers see the code but can't change it
@@ -302,6 +313,7 @@ export const WorkbenchProvider = ({
       duplicateSelection: runEditorAction("editor.action.duplicateSelection"),
       expandLineSelection: runEditorAction("expandLineSelection"),
       expandSelection: runEditorAction("editor.action.smartSelect.expand"),
+      exportRoom: () => exportRoom(connection.doc, connection.roomId),
       find: runEditorAction("actions.find"),
       findNext: runEditorAction("editor.action.nextMatchFindAction"),
       findPrevious: runEditorAction("editor.action.previousMatchFindAction"),

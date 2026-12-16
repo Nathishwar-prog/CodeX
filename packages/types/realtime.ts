@@ -111,6 +111,7 @@ export interface Presence {
 }
 
 export type ClientMessage =
+  | { type: "spotlight"; file: string; line: number }
   | { type: "terminal"; result: ExecutionResult }
   | { type: "terminate" }
   // The rest are the host's alone
@@ -121,6 +122,7 @@ export type ClientMessage =
   | { type: "set-role"; clientId: number; role: "editor" | "viewer" };
 
 export type ServerMessage =
+  | { type: "spotlight"; file: string; line: number }
   | { type: "terminal"; result: ExecutionResult }
   | { type: "terminal-history"; results: ExecutionResult[] }
   // Sent to everyone whenever it changes. People are named by Yjs client ID,

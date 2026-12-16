@@ -171,7 +171,7 @@ const PersonMenu = ({
 };
 
 export const ParticipantsView = () => {
-  const { files, showShare } = useWorkbench();
+  const { files, showShare, editor } = useWorkbench();
   const room = useRoomConnection();
   const users = useRoomUsers();
   const currentUserId = useCurrentUserId();
@@ -189,6 +189,23 @@ export const ParticipantsView = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {isHost && (
+        <Button
+          disabled={!(files.activeFile && editor)}
+          onClick={() => {
+            if (files.activeFile && editor) {
+              room?.send({
+                file: files.activeFile.id,
+                line: editor.getPosition()?.lineNumber ?? 1,
+                type: "spotlight",
+              });
+            }
+          }}
+          variant="outline"
+        >
+          Bring Everyone Here
+        </Button>
+      )}
       <ul
         aria-label={`${users.length} in this room`}
         className="min-h-0 overflow-y-auto"
@@ -217,10 +234,25 @@ export const ParticipantsView = () => {
                 user={user}
               />
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate">
+                <button
+                  className="truncate text-left hover:underline"
+                  onClick={() => {
+                    const presence = room?.getPresence().get(Number(user.id));
+                    if (presence?.file) {
+                      const line = presence.cursor?.[0] ?? 1;
+                      files.revealInFile(presence.file, {
+                        endColumn: 1,
+                        endLineNumber: line,
+                        startColumn: 1,
+                        startLineNumber: line,
+                      });
+                    }
+                  }}
+                  type="button"
+                >
                   {user.username}
                   {isSelf && <span className="text-wb-muted"> (you)</span>}
-                </span>
+                </button>
                 {details && (
                   <span className="text-wb-muted truncate text-xs">
                     {details}

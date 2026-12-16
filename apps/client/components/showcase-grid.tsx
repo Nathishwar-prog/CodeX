@@ -99,6 +99,15 @@ const ShowcaseCard = ({ image }: { image: ShowcaseImage }) => (
           {image.title}
         </h3>
       </div>
+      <span className="bg-muted text-muted-foreground mb-2 inline-block rounded px-2 py-1 text-xs">
+        {(
+          {
+            "Git Integration": "4 Git providers",
+            "Real-time Collaboration": "CRDT Sync",
+            "Shared Terminal": "Shared run results",
+          } as Record<string, string>
+        )[image.title] ?? "Shared workspace"}
+      </span>
       <p className="text-muted-foreground text-sm">{image.description}</p>
     </div>
   </div>

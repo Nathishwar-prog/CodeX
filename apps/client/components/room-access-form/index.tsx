@@ -17,6 +17,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ROOM_ENDED_KEY } from "@/lib/constants";
+import { templateKey } from "@/lib/realtime/starter-templates";
 import { parseError } from "@/lib/utils";
 
 import { BackButton } from "./components/back-button";
@@ -75,6 +76,7 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
     setCreateError(null);
     try {
       const newRoomId = await createRoom(data.name);
+      sessionStorage.setItem(templateKey(newRoomId), data.template);
       router.push(`/room/${newRoomId}`);
       navigator.clipboard.writeText(newRoomId).catch(() => undefined);
       setIsSuccessful(true);
