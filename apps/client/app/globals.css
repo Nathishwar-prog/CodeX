@@ -145,30 +145,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.569 0.223 263.411);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #f5f2ff;
+  --foreground: #251940;
+  --card: #ffffff;
+  --card-foreground: #251940;
+  --popover: #ffffff;
+  --popover-foreground: #251940;
+  --primary: #6c44d9;
+  --primary-foreground: #ffffff;
+  --secondary: #eee7ff;
+  --secondary-foreground: #4b2e83;
+  --muted: #eee7ff;
+  --muted-foreground: #67597d;
+  --accent: #e9dfff;
+  --accent-foreground: #4b2e83;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #ddd0f4;
+  --input: #d5c6ef;
+  --ring: #9671f6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -208,24 +208,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.569 0.223 263.411);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #100c1c;
+  --foreground: #f5f2ff;
+  --card: #191329;
+  --card-foreground: #f5f2ff;
+  --popover: #211934;
+  --popover-foreground: #f5f2ff;
+  --primary: #6c44d9;
+  --primary-foreground: #ffffff;
+  --secondary: #2d2244;
+  --secondary-foreground: #ddd0ff;
+  --muted: #261d39;
+  --muted-foreground: #b9adc9;
+  --accent: #36264f;
+  --accent-foreground: #ddd0ff;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: #3a2d50;
+  --input: #48375f;
+  --ring: #9671f6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -287,10 +287,10 @@
 /* Derive the room frame from the active editor palette so custom themes
    retain their text contrast and the editor remains the quietest surface. */
 .room-studio {
-  --wb-accent: #5546c8;
-  --wb-chrome: color-mix(in oklab, var(--wb-editor) 94%, #8881c5);
+  --wb-accent: #6c44d9;
+  --wb-chrome: color-mix(in oklab, var(--wb-editor) 91%, #9671f6);
   --wb-border: color-mix(in oklab, var(--wb-editor) 82%, var(--wb-fg));
-  --studio-selection: color-mix(in oklab, var(--wb-editor) 82%, #9184ef);
+  --studio-selection: color-mix(in oklab, var(--wb-editor) 76%, #bca6ff);
 }
 
 @supports (-moz-appearance: none) {
@@ -750,4 +750,38 @@
 
 .notepad-image-caption {
   @apply text-muted-foreground placeholder:text-muted-foreground/60 focus:bg-foreground/5 bg-transparent px-1 py-0.5 text-center text-sm leading-5 outline-none;
+}
+
+/* Shared violet palette for pages and portalled room controls. */
+
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="drawer-content"] {
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border-color: var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 24px 80px #100c1c33;
+}
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="menubar-content"],
+[data-slot="popover-content"] {
+  padding: 0.375rem;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+[data-slot="button"],
+[data-slot="input"],
+[data-slot="input-group"] {
+  border-radius: 0.5rem;
+}
+[data-slot="dialog-header"] {
+  gap: 0.5rem;
+}
+[data-slot="dialog-content"] {
+  padding: 1.5rem;
 }

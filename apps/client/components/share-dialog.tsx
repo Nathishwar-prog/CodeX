@@ -63,9 +63,9 @@ const RoomIdSection = ({ roomId }: { roomId: string }) => {
       <Label className="text-sm" htmlFor="room-id">
         Room ID
       </Label>
-      <div className="bg-secondary flex w-full items-center gap-2 p-2 md:p-3">
+      <div className="bg-secondary border-border flex w-full min-w-0 items-center gap-2 rounded-lg border p-3">
         <code
-          className="text-md flex-1 font-medium break-all sm:text-lg md:text-2xl"
+          className="min-w-0 flex-1 text-sm leading-relaxed font-medium break-all"
           data-testid="room-id-text"
           id="room-id"
         >
@@ -113,9 +113,9 @@ const InviteLinkSection = ({ roomId }: { roomId: string }) => {
       <Label className="text-sm" htmlFor="invite-link">
         Invite Link
       </Label>
-      <div className="bg-secondary flex w-full items-center gap-2 p-2 md:p-3">
+      <div className="bg-secondary border-border flex w-full min-w-0 items-center gap-2 rounded-lg border p-3">
         <code
-          className="text-md flex-1 font-medium break-all sm:text-lg md:text-2xl"
+          className="min-w-0 flex-1 text-sm leading-relaxed font-medium break-all"
           data-testid="invite-link-text"
           id="invite-link"
         >
@@ -165,7 +165,7 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
         {/* QR Code Section */}
         <div
-          className="flex shrink-0 justify-center md:sticky md:top-0"
+          className="border-border flex shrink-0 justify-center rounded-xl border bg-white p-3 md:sticky md:top-0"
           data-testid="qr-code"
         >
           <QRCodeCanvas
@@ -176,14 +176,14 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
               width: 48,
             }}
             marginSize={2}
-            size={Math.min(256, window.innerWidth - 96)}
+            size={Math.min(176, window.innerWidth - 120)}
             title={`QR code to join room ${roomId}`}
             value={`${window.location.origin}/room/${roomId}`}
           />
         </div>
 
         {/* Share Sections */}
-        <div className="flex flex-1 flex-col space-y-4">
+        <div className="flex min-w-0 flex-1 flex-col space-y-5">
           <RoomIdSection roomId={roomId} />
           {typeof window !== "undefined" && (
             <InviteLinkSection roomId={roomId} />
@@ -195,7 +195,7 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
     if (isDesktop) {
       return (
         <Dialog onOpenChange={setIsOpen} open={isOpen}>
-          <DialogContent className="sm:max-w-3xl">
+          <DialogContent className="sm:max-w-2xl">
             <DialogHeader>
               <DialogTitle>Share Room</DialogTitle>
               <DialogDescription>{description}</DialogDescription>
