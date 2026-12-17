@@ -56,6 +56,8 @@ export interface ToolbarActions {
   expandLineSelection: () => void;
   /** Expand smart selection */
   expandSelection: () => void;
+  /** Save to local device */
+  exportRoom: () => void;
   /** Open find dialog */
   find: () => void;
   /** Find next match */
@@ -132,7 +134,6 @@ export interface ToolbarActions {
   renameSymbol: () => void;
   /** Open find and replace dialog */
   replace: () => void;
-  /** Save to local device */
   saveLocal: () => void;
   /** Open the save-to-repository dialog */
   saveRepository: () => void;

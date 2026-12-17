@@ -164,6 +164,11 @@ export const createMenuConfig = (
           shortcut: `${modKey}+Shift+O`,
         },
         {
+          action: "exportRoom",
+          icon: <DownloadSimpleIcon />,
+          label: "Download Room as ZIP",
+        },
+        {
           action: "saveLocal",
           icon: <DownloadSimpleIcon className="size-4" />,
           label: "Save to Local",
@@ -387,7 +392,6 @@ export const createMenuConfig = (
           action: "insertLineBelow",
           icon: <RowsPlusBottomIcon className="size-4" />,
           label: "Insert Line Below",
-          shortcut: `${modKey}+Enter`,
         },
         {
           action: "deleteLine",

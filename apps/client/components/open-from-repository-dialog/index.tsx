@@ -7,7 +7,7 @@
 import type { Monaco } from "@monaco-editor/react";
 import type * as monacoEditor from "monaco-editor";
 import { forwardRef, useState } from "react";
-import { ReplacePromptDialog } from "@/components/replace-prompt-dialog";
+
 import { RepoBrowser } from "@/components/repo-browser";
 import {
   type ExtendedTreeDataItem,
@@ -26,9 +26,21 @@ import { getDisplayPath } from "@/components/shared/git/utils/get-display-path";
 import { requestJson } from "@/components/shared/git/utils/request";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { getFileNameError } from "@/components/workbench/file-name";
 import { useWorkbench } from "@/components/workbench/workbench-provider";
-import { PROVIDER_LABELS, type ProviderId } from "@/lib/git-providers/types";
+import {
+  type GitEntry,
+  PROVIDER_LABELS,
+  type ProviderId,
+} from "@/lib/git-providers/types";
 import { parseError } from "@/lib/utils";
+
+const assertImportName = (name: string) => {
+  const error = getFileNameError(name);
+  if (error) {
+    throw new Error(`${name}: ${error}`);
+  }
+};
 
 interface OpenFromRepositoryDialogProps {
   editor: monacoEditor.editor.IStandaloneCodeEditor | null;
@@ -41,7 +53,7 @@ const OpenFromRepositoryDialog = forwardRef<
   OpenFromRepositoryDialogRef,
   OpenFromRepositoryDialogProps
 >(({ monaco, editor }, ref) => {
-  const { addFiles, replaceFiles } = useWorkbench().files;
+  const { importFiles } = useWorkbench();
   const [selectedItem, setSelectedItem] = useState<ExtendedTreeDataItem | null>(
     null
   );
@@ -49,11 +61,6 @@ const OpenFromRepositoryDialog = forwardRef<
   const [branch, setBranch] = useState("");
   const [isFetchingContent, setIsFetchingContent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingFile, setPendingFile] = useState<{
-    content: string;
-    name: string;
-  } | null>(null);
-  const [isReplacePromptOpen, setIsReplacePromptOpen] = useState(false);
 
   const resetSelection = () => {
     setRepo("");
@@ -79,8 +86,17 @@ const OpenFromRepositoryDialog = forwardRef<
 
   const handleOpenFile = async () => {
     const path = selectedItem?.path;
-    if (!(monaco && editor && repo && branch && path && fileName)) {
-      setError("Please select a file to open");
+    if (
+      !(
+        monaco &&
+        editor &&
+        repo &&
+        branch &&
+        selectedItem &&
+        selectedItem.type !== itemType.REPO
+      )
+    ) {
+      setError("Please select a file or folder to open");
       return;
     }
 
@@ -88,31 +104,53 @@ const OpenFromRepositoryDialog = forwardRef<
       setError(null);
       setIsFetchingContent(true);
 
-      const { content } = await requestJson<{ content: string }>(
-        `/api/${provider}/file?${new URLSearchParams({ path, ref: branch, repo })}`
-      );
-
-      // Asks first when a file with the same name is already in the room
-      const taken = addFiles([{ content, name: fileName }]);
-      if (taken.length > 0) {
-        setPendingFile({ content, name: fileName });
-        setIsReplacePromptOpen(true);
-        return;
+      const pending: { name: string; content: string }[] = [];
+      const visited = new Set<string>();
+      let bytes = 0;
+      const collect = async (entryPath: string, isFile: boolean) => {
+        if (visited.has(entryPath)) {
+          return;
+        }
+        visited.add(entryPath);
+        if (visited.size > 200) {
+          throw new Error("Select a smaller folder (maximum 200 entries).");
+        }
+        const params = new URLSearchParams({
+          path: entryPath,
+          ref: branch,
+          repo,
+        });
+        if (isFile) {
+          assertImportName(entryPath);
+          const { content } = await requestJson<{ content: string }>(
+            `/api/${provider}/file?${params}`
+          );
+          bytes += content.length;
+          if (bytes > 2_000_000) {
+            throw new Error("Select files totaling less than 2 MB.");
+          }
+          pending.push({ content, name: entryPath });
+        } else {
+          const entries = await requestJson<GitEntry[]>(
+            `/api/${provider}/tree?${params}`
+          );
+          for (const entry of entries) {
+            // biome-ignore lint/performance/noAwaitInLoops: bound provider load and stop immediately at the import limit
+            await collect(entry.path, entry.type === "file");
+          }
+        }
+      };
+      await collect(path ?? "", selectedItem.type === itemType.FILE);
+      if (!pending.length) {
+        throw new Error("This folder contains no files.");
       }
+      importFiles(pending);
       closeDialog();
     } catch (fetchError) {
       setError(parseError(fetchError));
     } finally {
       setIsFetchingContent(false);
     }
-  };
-
-  const replacePendingFile = () => {
-    setIsReplacePromptOpen(false);
-    if (pendingFile) {
-      replaceFiles([pendingFile]);
-    }
-    closeDialog();
   };
 
   const content = (
@@ -136,14 +174,6 @@ const OpenFromRepositoryDialog = forwardRef<
           provider={provider}
         />
       )}
-      <ReplacePromptDialog
-        confirmLabel="Replace"
-        description="A file with this name is already in the room. Replacing it changes it for everyone."
-        onCancel={() => setIsReplacePromptOpen(false)}
-        onConfirm={replacePendingFile}
-        open={isReplacePromptOpen}
-        title={`Replace ${pendingFile?.name ?? "this file"}?`}
-      />
     </ProviderTabs>
   );
 
@@ -174,7 +204,11 @@ const OpenFromRepositoryDialog = forwardRef<
         {user && (
           <Button
             aria-busy={isFetchingContent}
-            disabled={!fileName || isFetchingContent}
+            disabled={
+              !selectedItem ||
+              selectedItem.type === itemType.REPO ||
+              isFetchingContent
+            }
             onClick={handleOpenFile}
           >
             {isFetchingContent ? (
@@ -193,7 +227,7 @@ const OpenFromRepositoryDialog = forwardRef<
 
   return (
     <ResponsiveDialog
-      description="Select a repository, branch, and file to open in the editor."
+      description="Select a file or folder. Folder import includes all nested files (up to 200 entries)."
       footer={footer}
       fullHeight={isLoading || Boolean(user)}
       isOpen={isOpen}

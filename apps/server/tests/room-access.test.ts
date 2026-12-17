@@ -44,6 +44,24 @@ describe("Room access", () => {
     peers.length = 0;
   });
 
+  it("accepts spotlight only from the host", async () => {
+    const [host, id] = await createRoomPeer("Host");
+    track(host);
+    const guest = track(await connectPeer(id, "Guest"));
+    guest.send({ file: "main", line: 3, type: "spotlight" });
+    await settle();
+    expect(host.messages.some((message) => message.type === "spotlight")).toBe(
+      false
+    );
+    host.send({ file: "main", line: 8, type: "spotlight" });
+    await settle();
+    expect(guest.messages).toContainEqual({
+      file: "main",
+      line: 8,
+      type: "spotlight",
+    });
+  });
+
   it("tells everyone who the host is", async () => {
     const [alice, roomId] = await createRoomPeer("Alice");
     track(alice);
@@ -275,10 +293,14 @@ describe("Room access", () => {
     await settle();
     expect(alice.access()?.viewerIds).toEqual([bob.clientId]);
 
+    bob.doc.getArray("chat").push([{ id: "forged", text: "viewer message" }]);
+    bob.doc.getMap("run-inputs").set("main", { args: [], stdin: "forged" });
     bob.text.insert(0, "from a viewer");
     bob.send({ result: RUN, type: "terminal" });
     await settle();
 
+    expect(alice.doc.getArray("chat").length).toBe(0);
+    expect(alice.doc.getMap("run-inputs").size).toBe(0);
     expect(alice.text.toString()).toBe("");
     expect(alice.messages.some(({ type }) => type === "terminal")).toBe(false);
   });

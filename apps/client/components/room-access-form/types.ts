@@ -9,6 +9,7 @@
 
 export interface CreateRoomForm {
   name: string;
+  template: string;
 }
 
 export interface JoinRoomForm {

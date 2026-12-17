@@ -12,6 +12,7 @@ import { type ReactNode, useId } from "react";
 import { useRoomAccess } from "@/lib/realtime/room-context";
 import { cn } from "@/lib/utils";
 
+import { ChatView } from "./chat-view";
 import { ExplorerView } from "./explorer-view";
 import { ParticipantsView } from "./participants-view";
 import { RepositoryView } from "./repository-view";
@@ -56,6 +57,7 @@ export const SideBar = ({ notepad }: { notepad: ReactNode }) => {
       >
         {notepad}
       </div>
+      {sideBarView === "chat" && <ChatView />}
       {sideBarView === "explorer" && <ExplorerView />}
       {sideBarView === "participants" && <ParticipantsView />}
       {sideBarView === "repository" && <RepositoryView />}

@@ -41,6 +41,15 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
       return isRecord(message.result) && isRecord(message.result.run)
         ? (message as ClientMessage)
         : null;
+    case "spotlight":
+      return typeof message.file === "string" &&
+        message.file.length <= 128 &&
+        typeof message.line === "number" &&
+        Number.isSafeInteger(message.line) &&
+        message.line > 0 &&
+        message.line <= 10_000_000
+        ? { file: message.file, line: message.line, type: "spotlight" }
+        : null;
     case "terminate":
       return { type: "terminate" };
     case "lock":

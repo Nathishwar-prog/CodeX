@@ -5,6 +5,7 @@
  */
 
 export type SideBarView =
+  | "chat"
   | "explorer"
   | "notepad"
   | "participants"
@@ -25,6 +26,7 @@ export interface WorkbenchLayout {
 }
 
 export const SIDE_BAR_VIEW_LABELS: Record<SideBarView, string> = {
+  chat: "Chat",
   explorer: "Explorer",
   notepad: "Notepad",
   participants: "Participants",

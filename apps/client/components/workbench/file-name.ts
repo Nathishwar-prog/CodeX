@@ -14,7 +14,7 @@ const BASE_NAMES: Record<string, string> = {
 };
 
 const MAX_FILE_NAME_LENGTH = 128;
-const INVALID_CHARACTERS = /[\\/:*?"<>|\p{Cc}]/u;
+const INVALID_CHARACTERS = /[\\:*?"<>|\p{Cc}]/u;
 
 const getExtension = (name: string) => {
   const dot = name.lastIndexOf(".");
@@ -55,8 +55,11 @@ export const getFileNameError = (name: string) => {
   if (name.length > MAX_FILE_NAME_LENGTH) {
     return `Keep the name to ${MAX_FILE_NAME_LENGTH} characters or fewer`;
   }
-  if (name === "." || name === ".." || INVALID_CHARACTERS.test(name)) {
-    return "A file name can't contain \\ / : * ? \" < > |";
+  if (
+    name.split("/").some((part) => !part || part === "." || part === "..") ||
+    INVALID_CHARACTERS.test(name)
+  ) {
+    return "Use relative folders and valid file names";
   }
   return null;
 };

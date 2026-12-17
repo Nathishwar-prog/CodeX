@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import {
   type CommitResult,
+  type GitEntry,
   PROVIDER_LABELS,
   type ProviderId,
 } from "@/lib/git-providers/types";
@@ -60,6 +61,16 @@ const SaveToRepositoryDialog = forwardRef<
   SaveToRepositoryDialogRef,
   SaveToRepositoryDialogProps
 >(({ editor, getFileName, onSaved }, ref) => {
+  const [review, setReview] = useState<{
+    before: string;
+    after: string;
+    path: string;
+    repo: string;
+    branch: string;
+    provider: ProviderId;
+    message: string;
+    added: boolean;
+  } | null>(null);
   const [fileName, setFileName] = useState("");
   const [commitSummary, setCommitSummary] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,6 +84,7 @@ const SaveToRepositoryDialog = forwardRef<
   const [branch, setBranch] = useState("");
 
   const resetSelection = () => {
+    setReview(null);
     setRepo("");
     setBranch("");
     setSelectedItem(null);
@@ -125,14 +137,51 @@ const SaveToRepositoryDialog = forwardRef<
     setError(null);
     setCommitUrl(null);
     try {
+      const path = folder ? `${folder}/${name}` : name;
+      const after = editor?.getModel()?.getValue() ?? "";
+      const message = commitSummary.trim();
+      if (
+        !review ||
+        review.path !== path ||
+        review.repo !== repo ||
+        review.branch !== branch ||
+        review.provider !== provider ||
+        review.after !== after ||
+        review.message !== message
+      ) {
+        const entries = await requestJson<GitEntry[]>(
+          `/api/${provider}/tree?${new URLSearchParams({ path: folder, ref: branch, repo })}`
+        );
+        const exists = entries.some(
+          (entry) => entry.type === "file" && entry.path === path
+        );
+        const before = exists
+          ? (
+              await requestJson<{ content: string }>(
+                `/api/${provider}/file?${new URLSearchParams({ path, ref: branch, repo })}`
+              )
+            ).content
+          : "";
+        setReview({
+          added: !exists,
+          after,
+          before,
+          branch,
+          message,
+          path,
+          provider,
+          repo,
+        });
+        return;
+      }
       const result = await requestJson<CommitResult>(
         `/api/${provider}/commit`,
         {
           body: JSON.stringify({
             branch,
-            content: editor?.getModel()?.getValue() ?? "",
-            message: commitSummary.trim(),
-            path: folder ? `${folder}/${name}` : name,
+            content: review.after,
+            message: review.message,
+            path: review.path,
             repo,
           }),
           headers: { "Content-Type": "application/json" },
@@ -162,6 +211,34 @@ const SaveToRepositoryDialog = forwardRef<
               setSelectedItem={setSelectedItem}
             />
           </div>
+          {review && (
+            <section
+              aria-label="Pre-commit diff preview"
+              className="border-border mx-4 max-h-64 overflow-auto rounded border p-3 text-xs md:mx-0"
+            >
+              <h3 className="font-semibold">
+                {review.added ? "Added" : "Changed"}: {review.path}
+              </h3>
+              <p>
+                Review the saved version and your proposed content before
+                committing.
+              </p>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div>
+                  <h4>Before</h4>
+                  <pre className="overflow-auto whitespace-pre-wrap">
+                    {review.before || "(empty)"}
+                  </pre>
+                </div>
+                <div>
+                  <h4>After</h4>
+                  <pre className="overflow-auto whitespace-pre-wrap">
+                    {review.after || "(empty)"}
+                  </pre>
+                </div>
+              </div>
+            </section>
+          )}
           <Form
             className="mx-4 flex-shrink-0 space-y-3 md:mx-0"
             id={COMMIT_FORM_ID}
@@ -232,6 +309,7 @@ const SaveToRepositoryDialog = forwardRef<
     </ProviderTabs>
   );
 
+  const submitLabel = review ? "Commit reviewed changes" : "Review changes";
   const footer = (
     <div className="flex w-full items-center justify-between gap-2">
       {user && (
@@ -273,7 +351,7 @@ const SaveToRepositoryDialog = forwardRef<
                 Saving...
               </>
             ) : (
-              "Save"
+              submitLabel
             )}
           </Button>
         )}

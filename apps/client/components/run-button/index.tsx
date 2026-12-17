@@ -31,6 +31,7 @@ import {
   type RoomFile,
   readFiles,
 } from "@/lib/realtime/room-files";
+import { useRunInput } from "@/lib/realtime/use-run-input";
 import { cn } from "@/lib/utils";
 
 import { AboutPopover } from "./components/about-popover";
@@ -68,8 +69,8 @@ const RunButton = ({
   const { canEdit } = useRoomAccess();
   const abortControllerRef = useRef<AbortController | null>(null);
   const [isLocalRunning, setIsLocalRunning] = useState(false);
-  const [args, setArgs] = useState<string[]>([]);
-  const [stdin, setStdin] = useState("");
+  const { args, stdin, update: updateInput } = useRunInput(file.id);
+  const runButton = useRef<HTMLButtonElement>(null);
   const [isEditorEmpty, setIsEditorEmpty] = useState(true);
 
   useEffect(() => {
@@ -101,6 +102,20 @@ const RunButton = ({
   );
   const isRunning = isLocalRunning || isOtherRunning;
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!isRunning) {
+          runButton.current?.click();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [isRunning]);
+
   // Read at the moment of running, so it's the code as it is now
   const getRunFiles = (): RunFiles => {
     const toRunFile = (roomFile: RoomFile) => ({
@@ -118,7 +133,7 @@ const RunButton = ({
 
   const reporter: RunReporter = {
     report: (result) => {
-      const signed = { ...result, runBy: userName };
+      const signed = { ...result, fileName: file.name, runBy: userName };
       setOutput((previous) => [...previous, signed]);
       room.send({ result: signed, type: "terminal" });
     },
@@ -168,6 +183,7 @@ const RunButton = ({
                     getRunFiles()
                   )
           }
+          ref={runButton}
           title={canEdit ? undefined : VIEWER_RUN_LABEL}
           variant="ghost"
         >
@@ -189,9 +205,11 @@ const RunButton = ({
         </Button>
 
         <ArgsInputPopover
+          argsStr={args.join("\n")}
           disabled={isRunning || !editor || !canEdit}
-          onArgsChange={setArgs}
-          onStdinChange={setStdin}
+          onArgsChange={(value) => updateInput({ args: value })}
+          onStdinChange={(value) => updateInput({ stdin: value })}
+          stdin={stdin}
         />
       </div>
 

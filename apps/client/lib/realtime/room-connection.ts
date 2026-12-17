@@ -56,6 +56,7 @@ export interface RoomConnection {
   getMediaAccess: () => MediaAccess | null;
   // Everyone's presence keyed by Yjs client ID; a new Map after each change
   getPresence: () => Map<number, Presence>;
+  getStatus: () => "connected" | "reconnecting" | "offline";
   isSynced: () => boolean;
   onEnd: (handler: (reason: EndReason) => void) => () => void;
   onMessage: <T extends ServerMessage["type"]>(
@@ -69,6 +70,7 @@ export interface RoomConnection {
   subscribeAccess: (listener: () => void) => () => void;
   subscribeMediaAccess: (listener: () => void) => () => void;
   subscribePresence: (listener: () => void) => () => void;
+  subscribeStatus: (listener: () => void) => () => void;
 }
 
 const END_REASONS: Record<number, EndReason> = {
@@ -210,6 +212,12 @@ export const connectToRoom = (roomId: string, name: string): RoomConnection => {
     getMediaAccess: () => mediaAccess,
 
     getPresence: () => presenceSnapshot,
+    getStatus: () => {
+      if (!navigator.onLine) {
+        return "offline";
+      }
+      return provider.wsconnected ? "connected" : "reconnecting";
+    },
 
     isSynced: () => provider.synced,
 
@@ -259,6 +267,16 @@ export const connectToRoom = (roomId: string, name: string): RoomConnection => {
     subscribePresence: (listener) => {
       presenceListeners.add(listener);
       return () => presenceListeners.delete(listener);
+    },
+    subscribeStatus: (listener) => {
+      provider.on("status", listener);
+      window.addEventListener("online", listener);
+      window.addEventListener("offline", listener);
+      return () => {
+        provider.off("status", listener);
+        window.removeEventListener("online", listener);
+        window.removeEventListener("offline", listener);
+      };
     },
   };
 };

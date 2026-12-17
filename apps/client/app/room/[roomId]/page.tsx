@@ -19,7 +19,6 @@ import type { editor as MonacoEditor } from "monaco-editor";
 import { useParams, useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
-
 import { CodeEditor } from "@/components/code-editor";
 import { CodeEditorSkeleton } from "@/components/code-editor/components/editor-skeleton";
 import { Notepad } from "@/components/notepad";
@@ -39,6 +38,7 @@ import { BottomPanel } from "@/components/workbench/bottom-panel";
 import { EditorEmptyState } from "@/components/workbench/editor-empty-state";
 import { EditorTitle } from "@/components/workbench/editor-title";
 import { FileDropZone } from "@/components/workbench/file-drop-zone";
+import { FollowBanner } from "@/components/workbench/follow-banner";
 import { layoutStorage } from "@/components/workbench/layout-storage";
 import { LivePreviewPane } from "@/components/workbench/live-preview-pane";
 import { SideBar } from "@/components/workbench/side-bar";
@@ -292,6 +292,7 @@ const Workbench = ({
                   >
                     <ResizablePanel defaultSize="60%" id="editor" minSize="10%">
                       <div className="bg-wb-editor flex h-full flex-col">
+                        <FollowBanner />
                         <EditorTitle setOutput={setOutput} />
                         <FileDropZone
                           className="min-h-0 flex-1"

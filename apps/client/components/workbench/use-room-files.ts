@@ -34,6 +34,10 @@ import {
   shareActivity,
   updateFile,
 } from "@/lib/realtime/room-files";
+import {
+  STARTER_TEMPLATES,
+  templateKey,
+} from "@/lib/realtime/starter-templates";
 import { storage } from "@/lib/services/storage";
 
 import {
@@ -105,7 +109,7 @@ export const useRoomFiles = (
   const [tabs, setTabs] = useState(NO_TABS);
   const [fileModels, setFileModels] = useState<FileModels | null>(null);
   // The server ignores a viewer's changes, so they'd only show on their screen
-  const { canEdit } = useRoomAccess();
+  const { canEdit, isHost, isKnown } = useRoomAccess();
   const hasOpenedFirstRef = useRef(false);
   const shouldFocusRef = useRef(true);
   const pendingRevealRef = useRef<{
@@ -126,7 +130,37 @@ export const useRoomFiles = (
         .get(META_LANGUAGE);
       const language =
         typeof savedLanguage === "string" ? savedLanguage : DEFAULT_LANGUAGE;
-      setUpFiles(doc, getDefaultFileName(monacoInstance, language), language);
+      const key = templateKey(room.roomId);
+      const template =
+        STARTER_TEMPLATES[sessionStorage.getItem(key) ?? "blank"];
+      const first = template?.files[0];
+      setUpFiles(
+        doc,
+        first?.name ?? getDefaultFileName(monacoInstance, language),
+        first ? getFileLanguage(monacoInstance, first.name) : language
+      );
+      if (
+        sessionStorage.getItem(key) &&
+        template &&
+        isKnown &&
+        isHost &&
+        !doc.getMap(ROOM_DOC.meta).get("starterApplied")
+      ) {
+        doc.transact(() => {
+          for (const file of template.files) {
+            if (!findFileByName(doc, file.name)) {
+              createFileInDoc(doc, {
+                ...file,
+                language: getFileLanguage(monacoInstance, file.name),
+              });
+            } else if (getFileText(doc, MAIN_FILE_ID)?.length === 0) {
+              getFileText(doc, MAIN_FILE_ID)?.insert(0, file.content);
+            }
+          }
+          doc.getMap(ROOM_DOC.meta).set("starterApplied", true);
+        });
+        sessionStorage.removeItem(key);
+      }
       models = createFileModels(doc, editor, monacoInstance);
       setFileModels(models);
       setFiles(readFiles(doc));
@@ -144,7 +178,7 @@ export const useRoomFiles = (
       models?.dispose();
       setFileModels(null);
     };
-  }, [editor, monacoInstance, room]);
+  }, [editor, isHost, isKnown, monacoInstance, room]);
 
   // Opens the first file on arrival, and closes tabs for deleted files
   useEffect(() => {

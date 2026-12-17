@@ -10,9 +10,12 @@
 
 import { expect, type Page } from "@playwright/test";
 
+import { localAssets } from "./local-assets";
+
 const ROOM_URL_PATTERN = /\/room\/.*/u;
 
 export async function createRoom(page: Page, name: string) {
+  await localAssets(page);
   await page.goto("/");
 
   // Fill name and create room
@@ -37,6 +40,7 @@ export async function createRoom(page: Page, name: string) {
 export async function joinRoom(page: Page, roomUrl: string, name: string) {
   // Navigate directly to the join page to avoid race condition where
   // the socket connects before the /room/:id page can redirect.
+  await localAssets(page);
   const roomId = roomUrl.split("/").pop();
   await page.goto(`/?room=${roomId}`);
 

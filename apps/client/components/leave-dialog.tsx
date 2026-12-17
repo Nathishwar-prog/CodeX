@@ -30,7 +30,8 @@ import {
 } from "@/components/ui/drawer";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useRoomActions } from "@/hooks/use-room-actions";
-import { useRoomAccess } from "@/lib/realtime/room-context";
+import { exportRoom } from "@/lib/realtime/export-room";
+import { useRoomAccess, useRoomConnection } from "@/lib/realtime/room-context";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_TITLE = "Are you sure you want to leave this room?";
@@ -45,6 +46,20 @@ interface LeaveDialogRef {
 }
 
 const LeaveDialog = forwardRef<LeaveDialogRef>((_props, ref) => {
+  const room = useRoomConnection();
+  const download = (
+    <Button
+      disabled={!room}
+      onClick={() => {
+        if (room) {
+          exportRoom(room.doc, room.roomId);
+        }
+      }}
+      variant="outline"
+    >
+      Download Room as ZIP
+    </Button>
+  );
   const [isOpen, setIsOpen] = useState(false);
 
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -69,6 +84,7 @@ const LeaveDialog = forwardRef<LeaveDialogRef>((_props, ref) => {
             <DialogTitle>{DEFAULT_TITLE}</DialogTitle>
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
+          {download}
           <DialogFooter
             className={cn(
               "flex w-full items-center",
@@ -113,6 +129,7 @@ const LeaveDialog = forwardRef<LeaveDialogRef>((_props, ref) => {
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
         <DrawerFooter>
+          {download}
           <Button aria-label="Confirm leaving room" onClick={handleLeaveRoom}>
             Leave
           </Button>

@@ -16,7 +16,7 @@ import {
   SquareHalfBottomIcon,
 } from "@phosphor-icons/react";
 import Image from "next/image";
-
+import { useState, useSyncExternalStore } from "react";
 import { Toolbar } from "@/components/toolbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +25,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { UserList } from "@/components/user-list";
-import { useRoomUsers } from "@/lib/realtime/room-context";
+import { exportRoom } from "@/lib/realtime/export-room";
+import { useRoomConnection, useRoomUsers } from "@/lib/realtime/room-context";
 
 import { WorkbenchAction } from "./view-header";
 import { useWorkbench } from "./workbench-provider";
@@ -34,12 +35,19 @@ export const TitleBar = () => {
   const { layout, platform, roomId, showPalette, showShare, togglePart } =
     useWorkbench();
   const users = useRoomUsers();
+  const room = useRoomConnection();
+  const [copied, setCopied] = useState(false);
+  const connected = useSyncExternalStore(
+    room?.subscribeStatus ?? (() => () => undefined),
+    room?.getStatus ?? (() => "reconnecting"),
+    () => "reconnecting"
+  );
   const modKey = platform === "mac" ? "⌘" : "Ctrl";
 
   // The search box is centred while there's room, and shrinks before it
   // covers the menus
   return (
-    <header className="bg-wb-chrome border-wb-border text-wb-fg flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 lg:grid lg:h-14 lg:grid-cols-[1fr_minmax(12rem,26rem)_1fr] lg:flex-nowrap lg:px-4">
+    <header className="bg-wb-chrome border-wb-border text-wb-fg flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 lg:px-4">
       <div className="flex min-w-0 items-center">
         <Image
           alt=""
@@ -58,13 +66,13 @@ export const TitleBar = () => {
         <TooltipTrigger
           render={
             <button
-              aria-label="Search commands"
-              className="border-wb-border bg-wb-hover text-wb-muted hover:bg-wb-active hover:text-wb-fg flex h-8 min-w-0 items-center justify-between gap-2 rounded-lg border px-3 text-xs lg:w-full"
+              aria-label="Search files & commands"
+              className="border-wb-border bg-wb-hover text-wb-muted hover:bg-wb-active hover:text-wb-fg flex h-8 min-w-0 items-center justify-between gap-2 rounded-lg border px-3 text-xs sm:min-w-64"
               onClick={showPalette}
               type="button"
             >
               <MagnifyingGlassIcon aria-hidden="true" className="size-3.5" />
-              <span className="truncate font-mono">Room {roomId}</span>
+              <span className="truncate">Search files &amp; commands…</span>
               <kbd className="border-wb-border hidden rounded border px-1 font-mono text-[10px] lg:inline">
                 {modKey}+Shift+P
               </kbd>
@@ -76,7 +84,41 @@ export const TitleBar = () => {
         </TooltipContent>
       </Tooltip>
 
-      <div className="flex min-w-0 items-center justify-end gap-1">
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
+        <span
+          className="border-wb-border bg-wb-hover text-wb-muted rounded-full border px-2 py-1 text-xs"
+          role="status"
+        >
+          {connected}
+        </span>
+        <Button
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(roomId);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {
+              setCopied(false);
+            }
+          }}
+          size="sm"
+          variant="ghost"
+        >
+          {" "}
+          {copied ? "Copied" : `Room ${roomId}`}{" "}
+        </Button>
+        <Button
+          disabled={!room}
+          onClick={() => {
+            if (room) {
+              exportRoom(room.doc, room.roomId);
+            }
+          }}
+          size="sm"
+          variant="ghost"
+        >
+          Export ZIP
+        </Button>
         <UserList users={users} />
         <Button
           aria-haspopup="dialog"

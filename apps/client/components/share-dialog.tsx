@@ -200,6 +200,11 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
               <DialogTitle>Share Room</DialogTitle>
               <DialogDescription>{description}</DialogDescription>
             </DialogHeader>
+            <p className="text-muted-foreground text-sm">
+              Save your work before leaving. With the default configuration,
+              rooms expire 5 minutes after the last participant disconnects. New
+              guests join as editors; the host can change roles in Participants.
+            </p>
             {content}
             <DialogFooter className="mt-6">
               <DialogClose
@@ -227,6 +232,11 @@ const ShareDialog = forwardRef<ShareDialogRef, ShareDialogProps>(
             <DrawerDescription>{description}</DrawerDescription>
           </DrawerHeader>
           <div className="px-4 pb-4">{content}</div>
+          <p className="text-muted-foreground text-sm">
+            Save your work before leaving. With the default configuration, rooms
+            expire 5 minutes after the last participant disconnects. New guests
+            join as editors; the host can change roles in Participants.
+          </p>
           <DrawerFooter>
             <DrawerClose
               render={
