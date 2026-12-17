@@ -23,8 +23,8 @@ import { Terminal } from "@/components/terminal";
 import { handleDownloadLogs } from "@/components/terminal/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { RoomFile } from "@/lib/realtime/room-files";
-
 import { FileIcon } from "./file-icon";
+import { RunInputs } from "./run-inputs";
 
 import { PANEL_TAB_CLASS, PANEL_TAB_LIST_CLASS } from "./tab-styles";
 import { isPanelView } from "./types";
@@ -195,7 +195,31 @@ export const BottomPanel = ({ results, setResults }: BottomPanelProps) => {
         </div>
       </div>
       {/* Kept mounted so the terminal keeps its scroll position */}
-      <TabsContent className="min-h-0" keepMounted value="terminal">
+      <TabsContent
+        className="flex min-h-0 flex-col"
+        keepMounted
+        value="terminal"
+      >
+        <RunInputs />
+        {results.length > 0 && (
+          <details className="border-wb-border shrink-0 border-b px-3 py-2 text-xs">
+            <summary className="cursor-pointer">
+              Run History · last 5 runs
+            </summary>
+            <ol className="max-h-24 overflow-auto">
+              {results
+                .slice(-5)
+                .reverse()
+                .map((result, index) => (
+                  <li key={`${String(result.timestamp)}-${index}`}>
+                    {result.runBy ?? "Participant"} ·{" "}
+                    {result.fileName ?? result.language} · exit{" "}
+                    {result.run.code ?? "—"} · {result.run.wall_time ?? "—"} ms
+                  </li>
+                ))}
+            </ol>
+          </details>
+        )}
         <MemoizedTerminal results={results} />
       </TabsContent>
       <TabsContent className="min-h-0" value="problems">

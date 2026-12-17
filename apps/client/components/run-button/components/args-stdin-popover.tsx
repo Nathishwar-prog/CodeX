@@ -25,28 +25,28 @@ import {
 } from "@/components/ui/tooltip";
 
 interface ExecutionArgsProps {
+  argsStr: string;
   disabled?: boolean;
   onArgsChange: (args: string[]) => void;
   onStdinChange: (stdin: string) => void;
+  stdin: string;
 }
 
 const ArgsInputPopover = ({
+  argsStr,
+  stdin,
   onArgsChange,
   onStdinChange,
   disabled,
 }: ExecutionArgsProps) => {
-  const [argsStr, setArgsStr] = useState("");
-  const [stdin, setStdin] = useState("");
   const [open, setOpen] = useState(false);
 
   const handleArgsChange = (value: string) => {
-    setArgsStr(value);
     const args = value.split("\n").filter((arg) => arg.trim());
     onArgsChange(args);
   };
 
   const handleStdinChange = (value: string) => {
-    setStdin(value);
     onStdinChange(value);
   };
 

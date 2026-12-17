@@ -8,6 +8,7 @@
 "use client";
 
 import {
+  ChatCircleIcon,
   FilesIcon,
   GearSixIcon,
   GitBranchIcon,
@@ -17,6 +18,7 @@ import {
   UsersIcon,
 } from "@phosphor-icons/react";
 
+import { useEffect, useState } from "react";
 import { useDeferredMenuAction } from "@/components/toolbar/hooks/use-deferred-menu-action";
 import type { ToolbarActions } from "@/components/toolbar/types";
 import {
@@ -33,12 +35,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useRoomUsers } from "@/lib/realtime/room-context";
+import { useRoomChat } from "@/lib/realtime/use-room-chat";
 import { cn } from "@/lib/utils";
 
 import { SIDE_BAR_VIEW_LABELS, type SideBarView } from "./types";
 import { useWorkbench } from "./workbench-provider";
 
 const VIEWS: { icon: Icon; view: SideBarView }[] = [
+  { icon: ChatCircleIcon, view: "chat" },
   { icon: FilesIcon, view: "explorer" },
   { icon: NotebookIcon, view: "notepad" },
   { icon: UsersIcon, view: "participants" },
@@ -110,6 +114,20 @@ const ManageMenu = ({
 export const ActivityBar = () => {
   const { actions, layout, openView, platform, showLeave } = useWorkbench();
   const users = useRoomUsers();
+  const messages = useRoomChat();
+  const [seen, setSeen] = useState<string>();
+  const latest = messages.at(-1)?.id;
+  const chatOpen = layout.isSideBarOpen && layout.sideBarView === "chat";
+  useEffect(() => {
+    if (chatOpen) {
+      setSeen(latest);
+    }
+  }, [chatOpen, latest]);
+  const unread = chatOpen
+    ? 0
+    : messages.slice(
+        seen ? messages.findIndex((message) => message.id === seen) + 1 : 0
+      ).length;
   const modKey = platform === "mac" ? "⌘" : "Ctrl";
 
   return (
@@ -144,6 +162,14 @@ export const ActivityBar = () => {
                       <span className="hidden text-[10px] xl:block">
                         {label}
                       </span>
+                      {view === "chat" && unread > 0 && (
+                        <span
+                          className="bg-wb-accent absolute top-0 right-0 rounded-full px-1 text-[10px] text-white"
+                          title={`${unread} unread messages`}
+                        >
+                          {unread}
+                        </span>
+                      )}
                       {view === "participants" && users.length > 0 && (
                         <span
                           aria-hidden="true"

@@ -32,6 +32,7 @@ export interface ExecutionStage {
 export interface ExecutionResult {
   /** Only for compiled languages. When it fails, run is a copy of it */
   compile?: ExecutionStage;
+  fileName?: string;
   language: string;
   run: ExecutionStage;
   /** Name of the person who ran the code, as the room knew them */

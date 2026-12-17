@@ -24,7 +24,7 @@ test.describe("Workbench", () => {
     const terminal = page.getByRole("region", { name: "Terminal" });
     await expect(terminal).toBeVisible();
 
-    await page.getByRole("button", { name: "Search commands" }).click();
+    await page.getByRole("button", { name: "Search files & commands" }).click();
     await page
       .getByPlaceholder("Type the name of a command to run")
       .fill("View: Toggle Panel");

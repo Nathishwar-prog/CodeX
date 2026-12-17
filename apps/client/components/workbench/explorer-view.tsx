@@ -299,6 +299,7 @@ export const ExplorerView = () => {
   const room = useRoomConnection();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<RoomFile | null>(null);
+  const [filter, setFilter] = useState("");
   const canDelete = files.files.length > 1;
 
   const viewerPairs = usePresenceSelector(
@@ -328,11 +329,72 @@ export const ExplorerView = () => {
     }
   };
 
+  const matching = files.files.filter((file) =>
+    file.name.toLowerCase().includes(filter.toLowerCase())
+  );
+  const renderFolder = (prefix: string): ReactNode => {
+    const direct = matching.filter(
+      (file) =>
+        file.name.startsWith(prefix) &&
+        !file.name.slice(prefix.length).includes("/")
+    );
+    const folders = [
+      ...new Set(
+        matching
+          .filter(
+            (file) =>
+              file.name.startsWith(prefix) &&
+              file.name.slice(prefix.length).includes("/")
+          )
+          .map((file) => file.name.slice(prefix.length).split("/")[0])
+      ),
+    ];
+    return (
+      <>
+        {folders.map((folder) => (
+          <li key={prefix + folder}>
+            <details open={filter ? true : undefined}>
+              <summary className="hover:bg-wb-hover cursor-pointer rounded px-2 py-1 text-sm">
+                {folder}
+              </summary>
+              <ul className="border-wb-border ml-3 border-l pl-1">
+                {renderFolder(`${prefix}${folder}/`)}
+              </ul>
+            </details>
+          </li>
+        ))}
+        {direct.map((file) => (
+          <FileRow
+            canDelete={canDelete}
+            canEdit={canEdit}
+            file={file}
+            isActive={file.id === files.activeFile?.id}
+            isRenaming={canEdit && file.id === renamingId}
+            key={file.id}
+            onAction={(action) => runAction(file, action)}
+            onRenameEnd={() => setRenamingId(null)}
+            viewers={getViewers(file.id)}
+          />
+        ))}
+      </>
+    );
+  };
+
   return (
     <FileDropZone
       className="flex min-h-0 flex-1 flex-col"
       label="Drop files to add them"
     >
+      <label className="p-2 text-xs">
+        Filter files
+        <input
+          className="bg-wb-editor border-wb-border mt-1 w-full rounded border p-2"
+          onChange={(event) => setFilter(event.target.value)}
+          placeholder="Search by name or path"
+          type="search"
+          value={filter}
+        />
+      </label>
       <ExplorerMenu>
         {isCreatingFile && canEdit && (
           <li className="flex h-[22px] items-center gap-1.5 pr-2 pl-5">
@@ -352,19 +414,7 @@ export const ExplorerView = () => {
             />
           </li>
         )}
-        {files.files.map((file) => (
-          <FileRow
-            canDelete={canDelete}
-            canEdit={canEdit}
-            file={file}
-            isActive={file.id === files.activeFile?.id}
-            isRenaming={canEdit && file.id === renamingId}
-            key={file.id}
-            onAction={(action) => runAction(file, action)}
-            onRenameEnd={() => setRenamingId(null)}
-            viewers={getViewers(file.id)}
-          />
-        ))}
+        {renderFolder("")}
       </ExplorerMenu>
 
       <AlertDialog

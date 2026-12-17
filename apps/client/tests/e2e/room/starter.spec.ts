@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { expect, test as it, test } from "@playwright/test";
 
 import { strFromU8, unzipSync } from "fflate";
+
+import { localAssets } from "@/tests/utils/local-assets";
 
 const ZIP_EXTENSION = /\.zip$/u;
 
@@ -12,25 +13,7 @@ test.describe("Starter templates", () => {
       route.fulfill({ json: { status: "operational" } })
     );
     await page.route("https://api.github.com/**", (route) => route.abort());
-    const root = path.join(process.cwd(), "node_modules/monaco-editor");
-    await page.route(
-      "https://cdn.jsdelivr.net/npm/monaco-editor@*/min/vs/**",
-      async (route) => {
-        const [, suffix] = new URL(route.request().url()).pathname.split(
-          "/min/vs/"
-        );
-        const file = path.resolve(root, "min/vs", suffix);
-        if (!file.startsWith(path.join(root, "min/vs") + path.sep)) {
-          await route.abort();
-          return;
-        }
-        await route.fulfill({
-          body: await readFile(file),
-          contentType: file.endsWith(".css") ? "text/css" : "text/javascript",
-          headers: { "Access-Control-Allow-Origin": "*" },
-        });
-      }
-    );
+    await localAssets(page);
   });
   it("creates a room from the selected TypeScript starter", async ({
     page,

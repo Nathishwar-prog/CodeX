@@ -134,3 +134,18 @@ export type ServerMessage =
   // proxy; `enabled` is false when the server has no SFU credentials.
   | { type: "media"; enabled: boolean; token: string }
   | { type: "terminated" };
+
+export interface ChatLineReference {
+  end: number;
+  file: string;
+  name: string;
+  start: number;
+}
+
+export interface ChatMessage {
+  author: string;
+  createdAt: number;
+  id: string;
+  reference?: ChatLineReference;
+  text: string;
+}

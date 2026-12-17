@@ -293,10 +293,14 @@ describe("Room access", () => {
     await settle();
     expect(alice.access()?.viewerIds).toEqual([bob.clientId]);
 
+    bob.doc.getArray("chat").push([{ id: "forged", text: "viewer message" }]);
+    bob.doc.getMap("run-inputs").set("main", { args: [], stdin: "forged" });
     bob.text.insert(0, "from a viewer");
     bob.send({ result: RUN, type: "terminal" });
     await settle();
 
+    expect(alice.doc.getArray("chat").length).toBe(0);
+    expect(alice.doc.getMap("run-inputs").size).toBe(0);
     expect(alice.text.toString()).toBe("");
     expect(alice.messages.some(({ type }) => type === "terminal")).toBe(false);
   });

@@ -26,6 +26,7 @@ import { createMockProvider, type MockProvider } from "./mock-providers";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const OPEN_ITEM = /Open from repository/u;
+const REVIEW_BUTTON = /Review changes|Commit reviewed changes/u;
 const SAVE_ITEM = /Save to repository/u;
 const SIGN_IN_SUCCESS = /\/oauth\/gitlab\?status=success/u;
 
@@ -110,6 +111,27 @@ for (const provider of PROVIDER_IDS) {
       ).toContainText(`hello from ${mock.label}`);
     });
 
+    it("imports a folder with its paths", async ({
+      page,
+      context,
+      next,
+      isMobile,
+    }) => {
+      const mock = createMockProvider(provider);
+      useMock(next, mock);
+      await connect(context, provider);
+      await createRoom(page, "Tester");
+      const dialog = await openFileMenuItem(page, isMobile, OPEN_ITEM);
+      await browseTo(dialog, mock, ["demo", "main", "src"]);
+      await dialog.getByRole("button", { exact: true, name: "Open" }).click();
+      await expect(dialog).not.toBeVisible();
+      await page.getByRole("button", { exact: true, name: "Explorer" }).click();
+      await page.getByRole("searchbox").fill("src/");
+      await expect(page.getByRole("list", { name: "Files" })).toContainText(
+        "src/app.py"
+      );
+    });
+
     it("saves a new file and updates an existing one", async ({
       page,
       context,
@@ -125,7 +147,17 @@ for (const provider of PROVIDER_IDS) {
       await browseTo(dialog, mock, ["demo", "main", "src"]);
       await dialog.getByPlaceholder("Filename (e.g., hello.js)").fill("new.py");
       await dialog.getByPlaceholder("Commit summary").fill("Add new file");
-      await dialog.getByRole("button", { exact: true, name: "Save" }).click();
+      await dialog
+        .getByRole("button", {
+          name: REVIEW_BUTTON,
+        })
+        .click();
+      await expect(
+        dialog.getByRole("region", { name: "Pre-commit diff preview" })
+      ).toBeVisible();
+      await dialog
+        .getByRole("button", { exact: true, name: "Commit reviewed changes" })
+        .click();
 
       const savedLink = dialog.getByRole("link", {
         name: `Saved · View on ${mock.label}`,
@@ -138,7 +170,17 @@ for (const provider of PROVIDER_IDS) {
       await expect(
         dialog.getByPlaceholder("Filename (e.g., hello.js)")
       ).toHaveValue("app.py");
-      await dialog.getByRole("button", { exact: true, name: "Save" }).click();
+      await dialog
+        .getByRole("button", {
+          name: REVIEW_BUTTON,
+        })
+        .click();
+      await expect(
+        dialog.getByRole("region", { name: "Pre-commit diff preview" })
+      ).toBeVisible();
+      await dialog
+        .getByRole("button", { exact: true, name: "Commit reviewed changes" })
+        .click();
 
       await expect.poll(() => mock.commits.length).toBe(2);
       expect(mock.isUpdate(mock.commits[1])).toBe(true);

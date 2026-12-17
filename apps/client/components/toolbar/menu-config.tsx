@@ -392,7 +392,6 @@ export const createMenuConfig = (
           action: "insertLineBelow",
           icon: <RowsPlusBottomIcon className="size-4" />,
           label: "Insert Line Below",
-          shortcut: `${modKey}+Enter`,
         },
         {
           action: "deleteLine",
