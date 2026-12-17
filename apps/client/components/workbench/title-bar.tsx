@@ -28,6 +28,7 @@ import { UserList } from "@/components/user-list";
 import { exportRoom } from "@/lib/realtime/export-room";
 import { useRoomConnection, useRoomUsers } from "@/lib/realtime/room-context";
 
+import { SessionTimer } from "./session-timer";
 import { WorkbenchAction } from "./view-header";
 import { useWorkbench } from "./workbench-provider";
 
@@ -119,6 +120,7 @@ export const TitleBar = () => {
         >
           Export ZIP
         </Button>
+        <SessionTimer />
         <UserList users={users} />
         <Button
           aria-haspopup="dialog"

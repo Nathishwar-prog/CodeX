@@ -16,15 +16,16 @@ import {
 } from "@codex/types/realtime";
 import { getServerByName, routePartykitRequest } from "partyserver";
 import { routePartyTracksRequest } from "partytracks/server";
-
 import { corsHeaders, isAllowedOrigin } from "./cors";
 import { isOverLimit, tooManyRequests } from "./rate-limit";
 import { generateRoomID } from "./utils/generate-room-id";
 import { normalizeRoomId } from "./utils/normalize-room-id";
+import { isValidName } from "./validate";
 
 // biome-ignore lint/performance/noBarrelFile: Wrangler needs the Durable Object class exported from the entry module
 export { Room } from "./room";
 
+const KNOCK_PATH = /^\/rooms\/(?<roomId>[^/]+)\/knock$/u;
 const ROOM_PATH = /^\/rooms\/(?<roomId>[^/]+)$/u;
 const MAX_CREATE_ATTEMPTS = 5;
 const TURN_CREDENTIAL_TTL_SECONDS = 86_400;
@@ -136,6 +137,46 @@ const echoSocket = () => {
   return new Response(null, { status: 101, webSocket: client });
 };
 
+const knockRoom = async (
+  request: Request,
+  env: Env,
+  knockId: string,
+  origin: string | null
+) => {
+  if (!isAllowedOrigin(origin)) {
+    return text("Forbidden", origin, 403);
+  }
+  if (await isOverLimit(env, request, "join")) {
+    return tooManyRequests(corsHeaders(origin));
+  }
+  const id = normalizeRoomId(knockId);
+  const raw = await request.text();
+  if (raw.length > 1024) {
+    return json({ error: "Request too large" }, origin, 413);
+  }
+  let data: { name?: unknown; browser?: unknown; id?: unknown };
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return json({ error: "Invalid request" }, origin, 400);
+  }
+  if (
+    !(id && data && isValidName(data.name)) ||
+    typeof data.browser !== "string" ||
+    data.browser.length !== 36 ||
+    (data.id !== undefined &&
+      (typeof data.id !== "string" || data.id.length !== 36))
+  ) {
+    return json({ error: "Invalid request" }, origin, 400);
+  }
+  const result = await (await roomStub(env, id)).requestKnock(
+    data.name,
+    data.browser,
+    data.id as string | undefined
+  );
+  return json(result, origin);
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -160,6 +201,11 @@ export default {
       return (await isOverLimit(env, request, "create"))
         ? tooManyRequests(corsHeaders(origin))
         : createRoom(env, origin);
+    }
+
+    const knockId = KNOCK_PATH.exec(url.pathname)?.groups?.roomId;
+    if (knockId && request.method === "POST") {
+      return knockRoom(request, env, knockId, origin);
     }
 
     const roomId = ROOM_PATH.exec(url.pathname)?.groups?.roomId;

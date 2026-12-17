@@ -25,6 +25,25 @@ export const isValidName = (value: unknown): value is string =>
 export const isClientId = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
+const parseTimer = (message: Record<string, unknown>): ClientMessage | null =>
+  ["start", "pause", "reset"].includes(String(message.action)) &&
+  (message.mode === "stopwatch" || message.mode === "countdown") &&
+  typeof message.durationMs === "number" &&
+  Number.isSafeInteger(message.durationMs) &&
+  message.durationMs >= 1000 &&
+  message.durationMs <= 86_400_000
+    ? (message as ClientMessage)
+    : null;
+
+const parseKnockDecision = (
+  message: Record<string, unknown>
+): ClientMessage | null =>
+  typeof message.id === "string" &&
+  message.id.length === 36 &&
+  typeof message.approved === "boolean"
+    ? { approved: message.approved, id: message.id, type: "decide-knock" }
+    : null;
+
 export const parseClientMessage = (raw: string): ClientMessage | null => {
   let message: unknown;
   try {
@@ -37,6 +56,14 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
   }
 
   switch (message.type) {
+    case "timer":
+      return parseTimer(message);
+    case "allow-knocking":
+      return typeof message.enabled === "boolean"
+        ? { enabled: message.enabled, type: "allow-knocking" }
+        : null;
+    case "decide-knock":
+      return parseKnockDecision(message);
     case "terminal":
       return isRecord(message.result) && isRecord(message.result.run)
         ? (message as ClientMessage)

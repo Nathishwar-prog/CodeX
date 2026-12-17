@@ -1,3 +1,4 @@
+import type { RoomSession } from "@codex/types/realtime";
 /**
  * One live connection to a room: the shared Yjs document, presence
  * (awareness), and the custom messages that travel alongside them.
@@ -56,6 +57,7 @@ export interface RoomConnection {
   getMediaAccess: () => MediaAccess | null;
   // Everyone's presence keyed by Yjs client ID; a new Map after each change
   getPresence: () => Map<number, Presence>;
+  getSession: () => RoomSession | null;
   getStatus: () => "connected" | "reconnecting" | "offline";
   isSynced: () => boolean;
   onEnd: (handler: (reason: EndReason) => void) => () => void;
@@ -70,6 +72,7 @@ export interface RoomConnection {
   subscribeAccess: (listener: () => void) => () => void;
   subscribeMediaAccess: (listener: () => void) => () => void;
   subscribePresence: (listener: () => void) => () => void;
+  subscribeSession: (listener: () => void) => () => void;
   subscribeStatus: (listener: () => void) => () => void;
 }
 
@@ -136,6 +139,8 @@ export const connectToRoom = (roomId: string, name: string): RoomConnection => {
   const accessListeners = new Set<() => void>();
   let mediaAccess: MediaAccess | null = null;
   let access: RoomAccess | null = null;
+  let session: RoomSession | null = null;
+  const sessionListeners = new Set<() => void>();
 
   const readStates = () =>
     new Map(provider.awareness.getStates()) as Map<number, Presence>;
@@ -144,6 +149,16 @@ export const connectToRoom = (roomId: string, name: string): RoomConnection => {
     presenceSnapshot = readStates();
     for (const listener of presenceListeners) {
       listener();
+    }
+  });
+
+  provider.on("custom-message", (raw: string) => {
+    const message = parseServerMessage(raw);
+    if (message?.type === "session") {
+      ({ session } = message);
+      for (const listener of sessionListeners) {
+        listener();
+      }
     }
   });
 
@@ -212,13 +227,14 @@ export const connectToRoom = (roomId: string, name: string): RoomConnection => {
     getMediaAccess: () => mediaAccess,
 
     getPresence: () => presenceSnapshot,
+
+    getSession: () => session,
     getStatus: () => {
       if (!navigator.onLine) {
         return "offline";
       }
       return provider.wsconnected ? "connected" : "reconnecting";
     },
-
     isSynced: () => provider.synced,
 
     onEnd: (handler) => {
@@ -267,6 +283,12 @@ export const connectToRoom = (roomId: string, name: string): RoomConnection => {
     subscribePresence: (listener) => {
       presenceListeners.add(listener);
       return () => presenceListeners.delete(listener);
+    },
+    subscribeSession: (listener) => {
+      sessionListeners.add(listener);
+      return () => {
+        sessionListeners.delete(listener);
+      };
     },
     subscribeStatus: (listener) => {
       provider.on("status", listener);

@@ -295,10 +295,16 @@ describe("Room access", () => {
 
     bob.doc.getArray("chat").push([{ id: "forged", text: "viewer message" }]);
     bob.doc.getMap("run-inputs").set("main", { args: [], stdin: "forged" });
+    for (const key of ["annotations", "snapshots", "whiteboard-elements"]) {
+      bob.doc.getMap(key).set("forged", "viewer write");
+    }
     bob.text.insert(0, "from a viewer");
     bob.send({ result: RUN, type: "terminal" });
     await settle();
 
+    for (const key of ["annotations", "snapshots", "whiteboard-elements"]) {
+      expect(alice.doc.getMap(key).size).toBe(0);
+    }
     expect(alice.doc.getArray("chat").length).toBe(0);
     expect(alice.doc.getMap("run-inputs").size).toBe(0);
     expect(alice.text.toString()).toBe("");

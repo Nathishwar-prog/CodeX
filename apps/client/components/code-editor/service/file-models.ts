@@ -40,10 +40,12 @@ export interface FileModels {
   getModel: (id: string) => Model | null;
   /** Called just before the editor changes file, while the old one shows */
   onWillShow: (listener: () => void) => () => void;
+  redo: (id: string) => void;
   /** Replaces a file's text as an edit this person can undo */
   replaceText: (id: string, text: string) => void;
   /** Shows a file, or none, each opening where it was left */
   show: (id: string | null) => void;
+  undo: (id: string) => void;
 }
 
 export const createFileModels = (
@@ -250,6 +252,9 @@ export const createFileModels = (
         willShowListeners.delete(listener);
       };
     },
+    redo: (id) => {
+      undoManagers.get(id)?.redo();
+    },
     replaceText: (id, text) => {
       const model = models.get(id)?.model;
       model?.applyEdits([
@@ -260,5 +265,8 @@ export const createFileModels = (
       ]);
     },
     show,
+    undo: (id) => {
+      undoManagers.get(id)?.undo();
+    },
   };
 };

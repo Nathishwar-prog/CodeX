@@ -19,11 +19,11 @@ import { Separator } from "@/components/ui/separator";
 import { ROOM_ENDED_KEY } from "@/lib/constants";
 import { templateKey } from "@/lib/realtime/starter-templates";
 import { parseError } from "@/lib/utils";
-
 import { BackButton } from "./components/back-button";
 import { CreateRoomSection } from "./components/create-room-section";
 import { InvitedSection } from "./components/invited-section";
 import { JoinRoomSection } from "./components/join-room-section";
+import { KnockToJoin } from "./components/knock-to-join";
 import { RedirectingCard } from "./components/redirecting-card";
 import type { CreateRoomForm, JoinRoomForm } from "./types";
 import { createRoom, isRoomIdValid, joinRoom } from "./utils";
@@ -42,6 +42,7 @@ const ENDED_MESSAGES: Record<string, string> = {
 
 const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
   const router = useRouter();
+  const [knock, setKnock] = useState<JoinRoomForm>();
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
@@ -66,6 +67,9 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
       setIsSuccessful(true);
     } catch (error) {
       setJoinError(parseError(error));
+      if (parseError(error).includes("locked")) {
+        setKnock(data);
+      }
     } finally {
       setIsJoining(false);
     }
@@ -102,6 +106,13 @@ const RoomAccessForm = ({ roomId }: RoomAccessFormProps) => {
       role="region"
     >
       <CardContent className="px-4 py-4 sm:px-6 sm:py-6">
+        {knock && (
+          <KnockToJoin
+            key={knock.roomId}
+            name={knock.name}
+            roomId={knock.roomId}
+          />
+        )}
         {/* biome-ignore lint/a11y/useSemanticElements: grouping form sections without fieldset semantics */}
         <div className="grid w-full items-center gap-4 sm:gap-6" role="group">
           {endedMessage && (

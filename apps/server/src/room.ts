@@ -10,10 +10,12 @@
 import {
   BROWSER_ID_PARAM,
   CLIENT_ID_PARAM,
+  type ClientMessage,
   CloseCode,
   HOST_KEY_PARAM,
   ROOM_TOKEN_PARAM,
   type RoomRole,
+  type RoomTimer,
   type ServerMessage,
   TERMINAL_HISTORY_LIMIT,
 } from "@codex/types/realtime";
@@ -31,6 +33,20 @@ import {
   parseClientMessage,
 } from "./validate";
 
+interface Knock {
+  browser: string;
+  createdAt: number;
+  id: string;
+  name: string;
+  status: "pending" | "approved" | "denied";
+  token?: string;
+}
+const EMPTY_TIMER: RoomTimer = {
+  durationMs: 1_800_000,
+  elapsedMs: 0,
+  mode: "stopwatch",
+  startedAt: null,
+};
 const CREATED_AT_KEY = "meta:createdAt";
 const DOC_CHUNKS_KEY = "doc:chunks";
 const DOC_CHUNK_PREFIX = "doc:";
@@ -403,6 +419,15 @@ export class Room extends YServer {
     }
     let task: Promise<void>;
     switch (message.type) {
+      case "timer":
+        task = this.updateTimer(message);
+        break;
+      case "allow-knocking":
+        task = this.setKnocking(message.enabled);
+        break;
+      case "decide-knock":
+        task = this.decideKnock(message.id, message.approved);
+        break;
       case "lock":
         task = this.setLocked(message.locked);
         break;
@@ -424,6 +449,133 @@ export class Room extends YServer {
     task.catch((error: unknown) => {
       console.error(`Failed to handle ${message.type}:`, error);
     });
+  }
+
+  async requestKnock(name: string, browser: string, id?: string) {
+    if (
+      !(await this.exists()) ||
+      (await this.ctx.storage.get(`${BANNED_PREFIX}${browser}`))
+    ) {
+      return { status: "unavailable" };
+    }
+    const knocks = (
+      (await this.ctx.storage.get<Knock[]>("session:knocks")) ?? []
+    ).filter((item) => Date.now() - item.createdAt < 300_000);
+    if (id) {
+      const request = knocks.find(
+        (item) => item.id === id && item.browser === browser
+      );
+      return request
+        ? { id: request.id, status: request.status, token: request.token }
+        : { status: "expired" };
+    }
+    if (
+      !(
+        (await this.ctx.storage.get(LOCKED_KEY)) &&
+        (await this.ctx.storage.get("session:allow-knocking"))
+      )
+    ) {
+      return { status: "unavailable" };
+    }
+    const existing = knocks.find((item) => item.browser === browser);
+    if (existing) {
+      return {
+        id: existing.id,
+        status: existing.status,
+        token: existing.token,
+      };
+    }
+    if (knocks.length >= 20) {
+      return { status: "full" };
+    }
+    const request: Knock = {
+      browser,
+      createdAt: Date.now(),
+      id: crypto.randomUUID(),
+      name,
+      status: "pending",
+    };
+    await this.ctx.storage.put("session:knocks", [...knocks, request]);
+    await this.broadcastSession();
+    return { id: request.id, status: "pending" };
+  }
+
+  private async decideKnock(id: string, approved: boolean) {
+    const knocks =
+      (await this.ctx.storage.get<Knock[]>("session:knocks")) ?? [];
+    const request = knocks.find(
+      (item) =>
+        item.id === id &&
+        item.status === "pending" &&
+        Date.now() - item.createdAt < 300_000
+    );
+    if (request) {
+      request.status = approved ? "approved" : "denied";
+      if (approved) {
+        request.token = await this.issueToken();
+      }
+      await this.ctx.storage.put("session:knocks", knocks);
+      await this.broadcastSession();
+    }
+  }
+
+  private async setKnocking(enabled: boolean) {
+    await this.ctx.storage.put("session:allow-knocking", enabled);
+    await this.broadcastSession();
+  }
+
+  private async updateTimer(
+    message: Extract<ClientMessage, { type: "timer" }>
+  ) {
+    const timer = (await this.ctx.storage.get<RoomTimer>("session:timer")) ?? {
+      ...EMPTY_TIMER,
+    };
+    if (timer.startedAt !== null) {
+      timer.elapsedMs += Math.max(0, Date.now() - timer.startedAt);
+    }
+    timer.startedAt = null;
+    if (
+      message.action === "reset" ||
+      timer.mode !== message.mode ||
+      timer.durationMs !== message.durationMs
+    ) {
+      timer.elapsedMs = 0;
+    }
+    timer.mode = message.mode;
+    timer.durationMs = message.durationMs;
+    if (message.action === "start") {
+      timer.startedAt = Date.now();
+    }
+    await this.ctx.storage.put("session:timer", timer);
+    await this.broadcastSession();
+  }
+
+  private async broadcastSession() {
+    const timer =
+      (await this.ctx.storage.get<RoomTimer>("session:timer")) ?? EMPTY_TIMER;
+    const knockingAllowed =
+      (await this.ctx.storage.get<boolean>("session:allow-knocking")) ?? false;
+    const requests = (
+      (await this.ctx.storage.get<Knock[]>("session:knocks")) ?? []
+    )
+      .filter(
+        (item) =>
+          item.status === "pending" && Date.now() - item.createdAt < 300_000
+      )
+      .map(({ id, name }) => ({ id, name }));
+    for (const connection of this.getConnections()) {
+      this.sendCustomMessage(
+        connection,
+        serialize({
+          session: {
+            knockingAllowed,
+            requests: roleOf(connection) === "host" ? requests : [],
+            timer,
+          },
+          type: "session",
+        })
+      );
+    }
   }
 
   private async findSeat({
@@ -583,6 +735,7 @@ export class Room extends YServer {
         viewerIds.push(clientId);
       }
     }
+    await this.broadcastSession();
     const locked = (await this.ctx.storage.get<boolean>(LOCKED_KEY)) ?? false;
     this.broadcastCustomMessage(
       serialize({ hostIds, locked, type: "access", viewerIds }),

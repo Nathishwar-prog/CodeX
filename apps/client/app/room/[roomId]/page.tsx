@@ -16,6 +16,7 @@ import type { User } from "@codex/types/user";
 import type { Monaco } from "@monaco-editor/react";
 import { XIcon } from "@phosphor-icons/react";
 import type { editor as MonacoEditor } from "monaco-editor";
+import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels";
@@ -34,6 +35,7 @@ import {
 import { WebcamStream } from "@/components/webcam-stream";
 import { CallProvider } from "@/components/webcam-stream/call-provider";
 import { ActivityBar } from "@/components/workbench/activity-bar";
+import { Annotations } from "@/components/workbench/annotations";
 import { BottomPanel } from "@/components/workbench/bottom-panel";
 import { EditorEmptyState } from "@/components/workbench/editor-empty-state";
 import { EditorTitle } from "@/components/workbench/editor-title";
@@ -42,6 +44,7 @@ import { FollowBanner } from "@/components/workbench/follow-banner";
 import { layoutStorage } from "@/components/workbench/layout-storage";
 import { LivePreviewPane } from "@/components/workbench/live-preview-pane";
 import { SideBar } from "@/components/workbench/side-bar";
+import { SplitEditor } from "@/components/workbench/split-editor";
 import { TitleBar } from "@/components/workbench/title-bar";
 import {
   ViewHeader,
@@ -67,6 +70,10 @@ import {
 import { hostKeys, seats } from "@/lib/realtime/room-tokens";
 import { storage } from "@/lib/services/storage";
 import { cn } from "@/lib/utils";
+
+const Whiteboard = dynamic(() => import("@/components/workbench/whiteboard"), {
+  ssr: false,
+});
 
 const DASH_PATTERN = /-/gu;
 
@@ -198,7 +205,10 @@ const Workbench = ({
   onEditorMount,
   onMonacoMount,
 }: WorkbenchProps) => {
-  const { files, setPartOpen } = useWorkbench();
+  const { files, layout, setPartOpen } = useWorkbench();
+  const [split, setSplit] = useState(false);
+  const whiteboard =
+    layout.sideBarView === "whiteboard" && layout.isSideBarOpen;
   const users = useRoomUsers();
   const [output, setOutput] = useState<ExecutionResult[]>([]);
 
@@ -292,36 +302,53 @@ const Workbench = ({
                   >
                     <ResizablePanel defaultSize="60%" id="editor" minSize="10%">
                       <div className="bg-wb-editor flex h-full flex-col">
-                        <FollowBanner />
-                        <EditorTitle setOutput={setOutput} />
-                        <FileDropZone
-                          className="min-h-0 flex-1"
-                          label="Drop files to add them to the room"
+                        {whiteboard && <Whiteboard />}
+                        <div
+                          className={cn(
+                            "flex h-full min-h-0 flex-col",
+                            whiteboard && "hidden"
+                          )}
                         >
-                          {isConnected && (
-                            // Hidden until the room's files load, so nothing
-                            // typed lands in the editor's empty starting file
-                            <div
-                              className={cn(
-                                "size-full",
-                                !files.fileModels && "invisible"
-                              )}
-                            >
-                              <CodeEditor
-                                editorRef={onEditorMount}
-                                monacoRef={onMonacoMount}
-                              />
-                            </div>
-                          )}
-                          {!files.fileModels && (
-                            <div className="absolute inset-0">
-                              <CodeEditorSkeleton />
-                            </div>
-                          )}
-                          {files.fileModels && !files.activeFile && (
-                            <EditorEmptyState />
-                          )}
-                        </FileDropZone>
+                          <FollowBanner />
+                          <Annotations />
+                          <button
+                            className="text-wb-muted px-3 py-1 text-left text-xs"
+                            onClick={() => setSplit((value) => !value)}
+                            type="button"
+                          >
+                            {split ? "Close Split Editor" : "Split Editor"}
+                          </button>
+                          <EditorTitle setOutput={setOutput} />
+                          <FileDropZone
+                            className="flex min-h-0 flex-1 flex-col md:flex-row"
+                            label="Drop files to add them to the room"
+                          >
+                            {isConnected && (
+                              // Hidden until the room's files load, so nothing
+                              // typed lands in the editor's empty starting file
+                              <div
+                                className={cn(
+                                  "h-full min-w-0 flex-1",
+                                  !files.fileModels && "invisible"
+                                )}
+                              >
+                                <CodeEditor
+                                  editorRef={onEditorMount}
+                                  monacoRef={onMonacoMount}
+                                />
+                              </div>
+                            )}
+                            {!files.fileModels && (
+                              <div className="absolute inset-0">
+                                <CodeEditorSkeleton />
+                              </div>
+                            )}
+                            {files.fileModels && !files.activeFile && (
+                              <EditorEmptyState />
+                            )}
+                            {split && <SplitEditor />}
+                          </FileDropZone>
+                        </div>
                       </div>
                     </ResizablePanel>
                     <ResizableHandle

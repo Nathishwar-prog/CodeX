@@ -785,3 +785,7 @@
 [data-slot="dialog-content"] {
   padding: 1.5rem;
 }
+
+.codex-comment-marker {
+  border-left: 3px solid var(--wb-accent);
+}

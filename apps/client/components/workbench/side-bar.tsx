@@ -11,11 +11,12 @@ import { type ReactNode, useId } from "react";
 
 import { useRoomAccess } from "@/lib/realtime/room-context";
 import { cn } from "@/lib/utils";
-
 import { ChatView } from "./chat-view";
 import { ExplorerView } from "./explorer-view";
+import { JoinRequests } from "./join-requests";
 import { ParticipantsView } from "./participants-view";
 import { RepositoryView } from "./repository-view";
+import { Snapshots } from "./snapshots";
 import { SIDE_BAR_VIEW_LABELS } from "./types";
 import { ViewHeader, WorkbenchAction } from "./view-header";
 import { useWorkbench } from "./workbench-provider";
@@ -57,9 +58,21 @@ export const SideBar = ({ notepad }: { notepad: ReactNode }) => {
       >
         {notepad}
       </div>
+      {sideBarView === "snapshots" && <Snapshots />}
+      {sideBarView === "whiteboard" && (
+        <p className="p-3 text-sm">
+          Sketch together in the main workspace. Choose Explorer to return to
+          code.
+        </p>
+      )}
       {sideBarView === "chat" && <ChatView />}
       {sideBarView === "explorer" && <ExplorerView />}
-      {sideBarView === "participants" && <ParticipantsView />}
+      {sideBarView === "participants" && (
+        <>
+          <ParticipantsView />
+          <JoinRequests />
+        </>
+      )}
       {sideBarView === "repository" && <RepositoryView />}
     </section>
   );

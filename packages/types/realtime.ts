@@ -110,7 +110,27 @@ export interface Presence {
   user: { name: string };
 }
 
+export interface RoomTimer {
+  durationMs: number;
+  elapsedMs: number;
+  mode: "stopwatch" | "countdown";
+  startedAt: number | null;
+}
+export interface RoomSession {
+  knockingAllowed: boolean;
+  requests: { id: string; name: string }[];
+  timer: RoomTimer;
+}
+
 export type ClientMessage =
+  | {
+      type: "timer";
+      action: "start" | "pause" | "reset";
+      mode: "stopwatch" | "countdown";
+      durationMs: number;
+    }
+  | { type: "allow-knocking"; enabled: boolean }
+  | { type: "decide-knock"; id: string; approved: boolean }
   | { type: "spotlight"; file: string; line: number }
   | { type: "terminal"; result: ExecutionResult }
   | { type: "terminate" }
@@ -122,6 +142,7 @@ export type ClientMessage =
   | { type: "set-role"; clientId: number; role: "editor" | "viewer" };
 
 export type ServerMessage =
+  | { type: "session"; session: RoomSession }
   | { type: "spotlight"; file: string; line: number }
   | { type: "terminal"; result: ExecutionResult }
   | { type: "terminal-history"; results: ExecutionResult[] }
@@ -148,4 +169,18 @@ export interface ChatMessage {
   id: string;
   reference?: ChatLineReference;
   text: string;
+}
+
+export interface CodeCommentReply {
+  author: string;
+  id: string;
+  text: string;
+}
+export interface CodeAnnotation {
+  end: number;
+  file: string;
+  id: string;
+  replies: CodeCommentReply[];
+  resolved: boolean;
+  start: number;
 }

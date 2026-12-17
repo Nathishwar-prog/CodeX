@@ -8,12 +8,14 @@
 "use client";
 
 import {
+  CameraIcon,
   ChatCircleIcon,
   FilesIcon,
   GearSixIcon,
   GitBranchIcon,
   type Icon,
   NotebookIcon,
+  PencilSimpleIcon,
   SignOutIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
@@ -42,6 +44,8 @@ import { SIDE_BAR_VIEW_LABELS, type SideBarView } from "./types";
 import { useWorkbench } from "./workbench-provider";
 
 const VIEWS: { icon: Icon; view: SideBarView }[] = [
+  { icon: CameraIcon, view: "snapshots" },
+  { icon: PencilSimpleIcon, view: "whiteboard" },
   { icon: ChatCircleIcon, view: "chat" },
   { icon: FilesIcon, view: "explorer" },
   { icon: NotebookIcon, view: "notepad" },

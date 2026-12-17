@@ -5,6 +5,8 @@
  */
 
 export type SideBarView =
+  | "snapshots"
+  | "whiteboard"
   | "chat"
   | "explorer"
   | "notepad"
@@ -31,4 +33,6 @@ export const SIDE_BAR_VIEW_LABELS: Record<SideBarView, string> = {
   notepad: "Notepad",
   participants: "Participants",
   repository: "Repository",
+  snapshots: "Snapshots",
+  whiteboard: "Whiteboard",
 };
