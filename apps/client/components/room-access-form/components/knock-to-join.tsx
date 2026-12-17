@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BASE_SERVER_URL } from "@/lib/constants";
@@ -12,6 +13,7 @@ export const KnockToJoin = ({
   roomId: string;
   name: string;
 }) => {
+  const router = useRouter();
   const [id, setId] = useState<string>();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ export const KnockToJoin = ({
       if (result.status === "approved" && result.token) {
         seats.save(normalized, result.token);
         storage.setUsername(name);
-        window.location.assign(`/room/${roomId}`);
+        router.push(`/room/${roomId}`);
         return;
       }
       if (result.status !== "pending") {
@@ -65,7 +67,7 @@ export const KnockToJoin = ({
       active = false;
       clearInterval(interval);
     };
-  }, [id, name, normalized, roomId]);
+  }, [id, name, normalized, roomId, router]);
   return (
     <div className="space-y-2">
       <Button

@@ -29,6 +29,7 @@ export default function Whiteboard() {
   return (
     <section aria-label="Shared whiteboard" className="h-full min-h-80 w-full">
       <Excalidraw
+        aiEnabled={false}
         excalidrawAPI={setApi}
         isCollaborating
         onChange={(next) => {

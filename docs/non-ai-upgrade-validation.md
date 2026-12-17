@@ -28,7 +28,7 @@ folder imports, commit review, chat references, run inputs, preview console,
 and room ZIP archives. All 66 server tests passed, including viewer mutation
 rejection for the new shared data.
 
-## Phase 3 (validation in progress)
+## Phase 3
 
 Adds Monaco comments with replies/resolution, a host-controlled timer, optional
 locked-room join requests, a shared Excalidraw whiteboard, named file checkpoints
@@ -36,9 +36,18 @@ with compare/restore, and a split editor using the same collaborative models.
 Timer and admission state live in Durable Object storage and are changed only
 through host-authorized messages. Viewer Yjs writes are rejected by the server.
 
-Initial build/typecheck/lint passed. Comments, snapshots, split-editor opening,
-and whiteboard switching passed desktop/mobile browser checks. Timer popover
-placement and asynchronous admission-toggle checks were corrected after the
-initial run; final validation is pending.
+Validation: production build, client/server TypeScript and Ultracite passed.
+All 72 server tests passed across 10 suites. The combined browser run passed 40
+of 42 scenarios and exposed an approved-guest navigation bug: a full page reload
+cleared the in-memory username. Admission now uses Next.js client navigation.
+After rebuilding, all 6 Phase 3 desktop/mobile browser tests passed, including
+both formerly failing admission scenarios. The other 36 scenarios passed in
+the combined run. Git-provider tests use mocked provider APIs, not live accounts.
+
+Scope and limits: checkpoints retain up to 20 named file snapshots; comments
+use explicit file/line ranges rather than edit-tracking relative anchors. The
+whiteboard synchronizes vector elements; image uploads are disabled because
+there is no shared binary asset channel. Automated browser coverage uses desktop
+and mobile Chromium, not every browser or tablet size.
 
 No AI/LLM functionality was introduced.
